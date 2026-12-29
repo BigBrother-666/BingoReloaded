@@ -123,7 +123,7 @@ public class YamlDataStorage implements DataStorage
     @Override
     public <T> List<T> getList(String path, TagDataType<T> dataType) {
         try {
-            return (List<T>) config.getList(path);
+            return (List<T>) config.getList(path, List.of());
         } catch (ClassCastException castException) {
             return List.of();
         }

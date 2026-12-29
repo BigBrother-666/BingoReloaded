@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -27,7 +28,7 @@ public class BingoConfigurationData
 
     private final DataAccessor config;
 
-    Map<ConfigurationOption<?>, Object> options;
+    private Map<ConfigurationOption<?>, Object> options;
 
     public BingoConfigurationData(DataAccessor config) {
         this.config = config;
@@ -99,10 +100,10 @@ public class BingoConfigurationData
         setOptionValueForce(BingoOptions.DISABLE_THE_END, name -> config.getBoolean(name, false));
         setOptionValueForce(BingoOptions.END_GAME_WITHOUT_TEAMS, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.HOTSWAP_CONFIG, name -> new HotswapConfig(
-                config.getInt(name + "minimumExpirationTime", 3),
-                config.getInt(name + "maximumExpirationTime", 20),
-                config.getInt(name + "recoverTime", 10),
-                config.getBoolean(name + "showExpirationAsDurability", true)));
+                config.getInt(name + ".minimumExpirationTime", 3),
+                config.getInt(name + ".maximumExpirationTime", 20),
+                config.getInt(name + ".recoverTime", 10),
+                config.getBoolean(name + ".showExpirationAsDurability", true)));
         setOptionValueForce(BingoOptions.ALLOW_VIEWING_ALL_CARDS, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.DISABLE_CARD_MENU_FROM_ITEM, name -> config.getBoolean(name, false));
 
@@ -118,8 +119,23 @@ public class BingoConfigurationData
         setOptionValueForce(BingoOptions.CUSTOM_WORLD_GENERATION, name -> config.getString(name, "null"));
     }
 
-    public void reload() {
+    /**
+     * Keep the object held by sessions and commands. Publish the new values only
+     * after the entire file parses, leaving startup-only services consistent.
+     */
+    public Set<String> reload() {
         config.load();
+        var next = new BingoConfigurationData(config);
+        Set<String> restartRequired = new TreeSet<>();
+        for (var entry : options.entrySet()) {
+            var option = entry.getKey();
+            if (option.requiresRestart() && !entry.getValue().equals(next.options.get(option))) {
+                restartRequired.add(option.getConfigName());
+                next.options.put(option, entry.getValue());
+            }
+        }
+        options = next.options;
+        return restartRequired;
     }
 
     public <DataType> @NotNull DataType getOptionValue(@Nullable ConfigurationOption<DataType> option) {
@@ -154,8 +170,9 @@ public class BingoConfigurationData
 
         if (someValue.isPresent()) {
             DataType val = someValue.get();
-            setOptionValue(option, val);
-            //TODO: check if this needs to be inside setOptionValue
+            if (!option.requiresRestart()) {
+                setOptionValue(option, val);
+            }
             option.toDataStorage(config, val);
             config.saveChanges();
             return true;
@@ -165,10 +182,17 @@ public class BingoConfigurationData
     }
 
     public <T> void setOptionValueForce(ConfigurationOption<T> option, Function<String, T> defaultValue) {
-        options.put(option, defaultValue.apply(option.getConfigName()));
+        try {
+            options.put(option, defaultValue.apply(option.getConfigName()));
+        } catch (IllegalArgumentException | ClassCastException e) {
+            throw new IllegalArgumentException("Invalid value for " + option.getConfigName(), e);
+        }
     }
 
     public @NotNull Optional<ConfigurationOption<?>> getOptionFromName(String name) {
+        // Keep the old /bingoconfig names usable after aligning the YAML keys.
+        if (name.equals("teleportAfterDeath")) return Optional.of(BingoOptions.TELEPORT_AFTER_DEATH);
+        if (name.equals("teleportToLobbyAfterGame.delaySeconds")) return Optional.of(BingoOptions.TELEPORT_TO_LOBBY_DELAY);
         for (var o : options.keySet()) {
             if (o.getConfigName().equals(name)) {
                 return Optional.of(o);

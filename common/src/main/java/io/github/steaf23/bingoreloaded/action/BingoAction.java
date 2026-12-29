@@ -172,20 +172,20 @@ public class BingoAction extends ActionTree {
 
 
 		this.addSubAction(new ActionTree("reload", List.of("bingo.admin"), args -> {
-			if (args.length == 1) {
-				return reloadCommand(args[0], getLastUser());
-			} else {
-				return reloadCommand("all", getLastUser());
+			if (args.length > 1) {
+				return ActionResult.INCORRECT_USE;
 			}
+			return reloadCommand(args.length == 0 ? "all" : args[0], getLastUser());
 		}).addTabCompletion(args -> List.of(
 				"all",
+				"config",
 				"worlds",
 				"placeholders",
 				"scoreboards",
 				"data",
 				"language",
 				"sounds"
-		)).addUsage("<option>"));
+		)).addUsage("[option]"));
 
 		this.addSubAction(new ActionTree("leaderboard", List.of(), args -> {
 			if (!(getLastUser() instanceof PlayerHandle player)) {
@@ -504,8 +504,29 @@ public class BingoAction extends ActionTree {
 
 	public ActionResult reloadCommand(String reloadOption, ActionUser user) {
 		switch (reloadOption) {
-			case "all" -> reloadAll();
-			case "worlds" -> reloadWorlds();
+			case "all", "config" -> {
+				try {
+					var pending = bingo.reloadConfiguration();
+					if (!pending.isEmpty()) {
+						BingoPlayerSender.sendMessage(Component.text("Restart required for: " + String.join(", ", pending), NamedTextColor.GOLD), user);
+					}
+				} catch (IllegalArgumentException e) {
+					BingoPlayerSender.sendMessage(Component.text("Cannot reload config.yml: " + e.getMessage(), NamedTextColor.RED), user);
+					return ActionResult.IGNORED;
+				}
+				if (reloadOption.equals("all")) {
+					reloadPlaceholders();
+					reloadScoreboards();
+					reloadData();
+					reloadSounds();
+				}
+			}
+			case "worlds" -> {
+				if (!bingo.reloadManager()) {
+					BingoPlayerSender.sendMessage(Component.text("Worlds unchanged. Wait for all games and resets to finish and empty the Bingo worlds.", NamedTextColor.RED), user);
+					return ActionResult.IGNORED;
+				}
+			}
 			case "placeholders" -> reloadPlaceholders();
 			case "scoreboards" -> reloadScoreboards();
 			case "data" -> reloadData();
@@ -517,23 +538,8 @@ public class BingoAction extends ActionTree {
 			}
 		}
 
-		BingoPlayerSender.sendMessage(Component.text("Reloaded " + reloadOption), user);
+		BingoPlayerSender.sendMessage(Component.text(reloadOption.equals("all") ? "Reloaded configuration and resources. Worlds unchanged." : "Reloaded " + reloadOption), user);
 		return ActionResult.SUCCESS;
-	}
-
-	public void reloadAll() {
-		reloadPlaceholders();
-		reloadScoreboards();
-		reloadData();
-		reloadLanguage();
-		reloadSounds();
-
-		// reload worlds last to kick off everything else.
-		reloadWorlds();
-	}
-
-	public void reloadWorlds() {
-		bingo.reloadManager();
 	}
 
 	public void reloadPlaceholders() {

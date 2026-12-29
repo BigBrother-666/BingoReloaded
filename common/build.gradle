@@ -2,7 +2,14 @@ plugins {
     id 'java-library'
 }
 
+tasks.test {
+    useJUnitPlatform()
+}
+
 dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+
     api("commons-io:commons-io:2.19.0")
     api("com.google.code.gson:gson:2.13.1")
 

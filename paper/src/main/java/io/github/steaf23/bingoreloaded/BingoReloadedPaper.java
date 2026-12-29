@@ -56,7 +56,6 @@ import io.github.steaf23.bingoreloaded.lib.data.core.YamlDataAccessor;
 import io.github.steaf23.bingoreloaded.lib.events.EventListenerPaper;
 import io.github.steaf23.bingoreloaded.lib.inventory.BasicMenu;
 import io.github.steaf23.bingoreloaded.lib.inventory.MenuBoardPaper;
-import io.github.steaf23.bingoreloaded.lib.menu.EmptyDisplay;
 import io.github.steaf23.bingoreloaded.lib.menu.ScoreboardDisplay;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.lib.util.PlayerDisplayTranslationKey;
@@ -72,6 +71,7 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.event.HandlerList;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -96,8 +96,9 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	private BingoReloaded bingo;
 	private MenuBoard menuBoard;
 	private EventListenerPaper eventListener;
-	private SharedDisplay gameDisplay;
-	private SharedDisplay settingsDisplay;
+	private TeamChatCommand teamChat;
+	private ScoreboardDisplay gameDisplay;
+	private ScoreboardDisplay settingsDisplay;
 	private BingoClientManager clientManager;
 
 	public BingoReloadedPaper() {
@@ -131,6 +132,8 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	@Override
 	public void onEnable() {
 		this.menuBoard = new MenuBoardPaper(platform, this);
+		gameDisplay = new ScoreboardDisplay("game");
+		settingsDisplay = new ScoreboardDisplay("lobby");
 
 		bingo.enable();
 
@@ -152,8 +155,6 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 			});
 		}
 
-		eventListener = new EventListenerPaper(this, bingo.getGameManager().eventListener());
-
 //		menuBoard.setPlayerOpenPredicate(player -> player instanceof PlayerHandle handle && this.gameManager.canPlayerOpenMenus(handle));
 
 		Metrics bStatsMetrics = new Metrics(this, 22586);
@@ -170,20 +171,9 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 	@Override
 	public void onConfigReloaded(BingoConfigurationData config) {
-		if (gameDisplay != null) {
-			gameDisplay.clearPlayers();
-		}
-		if (settingsDisplay != null) {
-			settingsDisplay.clearPlayers();
-		}
-
-		if (bingo.config().getOptionValue(BingoOptions.DISABLE_SCOREBOARD_SIDEBAR)) {
-			gameDisplay = new EmptyDisplay();
-			settingsDisplay = new EmptyDisplay();
-		} else {
-			gameDisplay = new ScoreboardDisplay("game");
-			settingsDisplay = new ScoreboardDisplay("lobby");
-		}
+		boolean enabled = !config.getOptionValue(BingoOptions.DISABLE_SCOREBOARD_SIDEBAR);
+		gameDisplay.refresh(enabled);
+		settingsDisplay.refresh(enabled);
 	}
 
 	@Override
@@ -209,9 +199,12 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 		// load current user config to copy values from
 		FileConfiguration userConfig = getConfig();
+		// Earlier /bingoconfig versions wrote these keys alongside the untouched defaults.
+		migrateOption(userConfig, "teleportAfterDeath", BingoOptions.TELEPORT_AFTER_DEATH.getConfigName());
+		migrateOption(userConfig, "teleportToLobbyAfterGame.delaySeconds", BingoOptions.TELEPORT_TO_LOBBY_DELAY.getConfigName());
 
 		for (String key : userConfig.getKeys(true)) {
-			if (defaultConfigFull.contains(key)) {
+			if (!userConfig.isConfigurationSection(key) && defaultConfigFull.contains(key)) {
 				defaultConfigFull.set(key, userConfig.get(key));
 			}
 		}
@@ -222,6 +215,13 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 			defaultConfigFull.save(new File(getDataFolder(), "config.yml"));
 		} catch (IOException e) {
 			ConsoleMessenger.bug("Could not update config.yml to new version", this);
+		}
+	}
+
+	private static void migrateOption(FileConfiguration config, String previous, String current) {
+		if (config.isSet(previous)) {
+			config.set(current, config.get(previous));
+			config.set(previous, null);
 		}
 	}
 
@@ -264,15 +264,22 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 	@Override
 	public void registerActions(BingoConfigurationData config) {
+		if (eventListener != null) {
+			HandlerList.unregisterAll(eventListener);
+		}
+		eventListener = new EventListenerPaper(this, bingo.getGameManager().eventListener());
 		registerCommand(true, new AutoBingoAction(platform, bingo.getGameManager()));
 		registerCommand(true, new BingoConfigAction(config));
 		registerCommand(false, new BingoAction(bingo, config, bingo.getGameManager()));
 		registerCommand(false, new BotCommandAction(bingo.getGameManager()));
 //		registerCommand("bingotest", new BingoTestCommand(this));
+		if (teamChat != null) {
+			HandlerList.unregisterAll(teamChat);
+		}
 		if (config.getOptionValue(BingoOptions.ENABLE_TEAM_CHAT)) {
-			TeamChatCommand command = new TeamChatCommand(player -> bingo.getGameManager().getSessionFromWorld(player.world()));
-			registerCommand(false, command);
-			Bukkit.getPluginManager().registerEvents(command, this);
+			teamChat = new TeamChatCommand(player -> bingo.getGameManager().getSessionFromWorld(player.world()));
+			registerCommand(false, teamChat);
+			Bukkit.getPluginManager().registerEvents(teamChat, this);
 		}
 	}
 

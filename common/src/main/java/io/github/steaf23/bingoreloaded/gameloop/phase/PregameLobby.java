@@ -35,7 +35,7 @@ public class PregameLobby implements GamePhase
     private final BingoSession session;
     private final Map<UUID, VoteTicket> votes;
     private final BingoConfigurationData config;
-    private final CountdownTimer playerCountTimer;
+    private CountdownTimer playerCountTimer;
 	private final BingoReloadedRuntime runtime;
 
 	private final BingoSettingsInfoMenu infoMenu;
@@ -48,11 +48,28 @@ public class PregameLobby implements GamePhase
 		this.runtime = session.getGameManager().getRuntime();
 		this.votes = new HashMap<>();
         this.config = config;
-        this.playerCountTimer = new CountdownTimer(config.getOptionValue(BingoOptions.PLAYER_WAIT_TIME), this::onCountdownTimerFinished);
+        this.playerCountTimer = createTimer();
 
 		this.infoMenu = new BingoSettingsInfoMenu();
+    }
 
-        playerCountTimer.addNotifier(this::updateCounterVisual);
+    private CountdownTimer createTimer() {
+        var timer = new CountdownTimer(config.getOptionValue(BingoOptions.PLAYER_WAIT_TIME), this::onCountdownTimerFinished);
+        timer.addNotifier(this::updateCounterVisual);
+        return timer;
+    }
+
+    public void refreshConfiguration() {
+        int minimum = config.getOptionValue(BingoOptions.MINIMUM_PLAYER_COUNT);
+        if (playerCountTimer.isRunning()) {
+            if (minimum > 0 && session.teamManager.getParticipantCount() >= minimum) {
+                return;
+            }
+            playerCountTimer.stop();
+        }
+        if (!playerCountTimerPaused && !gameStarted) {
+            resumePlayerCountTimer();
+        }
     }
 
     private void updateCounterVisual(long time) {
@@ -188,6 +205,9 @@ public class PregameLobby implements GamePhase
             return;
         }
 
+        if (playerCountTimer.getStartTime() != config.getOptionValue(BingoOptions.PLAYER_WAIT_TIME)) {
+            playerCountTimer = createTimer();
+        }
         playerCountTimer.start();
         if (playerCountTimer.getTime() > 10) {
             BingoMessage.STARTING_STATUS.sendToAudience(session,

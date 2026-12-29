@@ -10,6 +10,7 @@ import io.github.steaf23.bingoreloaded.data.record.LeaderboardData;
 import io.github.steaf23.bingoreloaded.data.world.WorldData;
 import io.github.steaf23.bingoreloaded.data.world.WorldGroup;
 import io.github.steaf23.bingoreloaded.data.world.WorldResetter;
+import io.github.steaf23.bingoreloaded.gameloop.phase.PregameLobby;
 import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
@@ -141,7 +142,9 @@ public class GameManager {
 			return false;
 		}
 
-		endGame(sessionName);
+		if (isSessionRunning(sessionName)) {
+			endGame(sessionName);
+		}
 		WorldGroup group = worldData.getWorldGroup(sessionName);
 		if (group == null) {
 			ConsoleMessenger.bug("Could not destroy worlds from session properly", this);
@@ -206,6 +209,20 @@ public class GameManager {
 		}
 
 		return getSessionNames().stream().filter(name -> getSession(name) != null).findFirst().orElse("");
+	}
+
+	public void refreshLobbies() {
+		for (BingoSession session : sessions.values()) {
+			if (session.phase() instanceof PregameLobby lobby && !session.isResettingWorlds()) {
+				lobby.refreshConfiguration();
+			}
+		}
+	}
+
+	public boolean canReloadWorlds() {
+		return sessions.values().stream().allMatch(session ->
+				session.phase() instanceof PregameLobby && !session.isResettingWorlds()
+						&& session.getPlayersInWorld().isEmpty() && session.teamManager.getParticipantCount() == 0);
 	}
 
 	public void onPluginDisable() {

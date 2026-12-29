@@ -19,6 +19,7 @@ import java.util.UUID;
 public class ScoreboardDisplay implements SharedDisplay {
 
 	private final String templateKey;
+	private boolean enabled = true;
 	protected InfoMenu data;
 	protected SidebarHUD sidebar = new SidebarHUD(Component.text("Test Title"));
 
@@ -28,9 +29,20 @@ public class ScoreboardDisplay implements SharedDisplay {
 		this.templateKey = templateKey;
 	}
 
+	// Keep subscribers and the last menu so re-enabling the sidebar restores it immediately.
+	public void refresh(boolean enabled) {
+		this.enabled = enabled;
+		if (enabled) {
+			update(data);
+		} else {
+			sidebar.removeAll();
+		}
+	}
+
 	@Override
 	public void update(InfoMenu info) {
 		this.data = info;
+		if (!enabled || info == null) return;
 
 		ScoreboardData.SidebarTemplate template = new ScoreboardData().loadTemplate(templateKey, data.registeredFields);
 
@@ -62,7 +74,7 @@ public class ScoreboardDisplay implements SharedDisplay {
 
 	@Override
 	public void removePlayer(PlayerHandle player) {
-		this.sidebar.removeFromPlayer(((PlayerHandlePaper)player).handle());
+		if (enabled) this.sidebar.removeFromPlayer(((PlayerHandlePaper)player).handle());
 		players.remove(player.uniqueId());
 	}
 

@@ -206,7 +206,7 @@ public enum BingoMessage
 
     public static void setLanguage(BingoReloadedRuntime.LanguageData language) {
         DataAccessor text = language.selectedLanguage();
-        DataAccessor fallbackText = language.selectedLanguage();
+        DataAccessor fallbackText = language.backupLanguage();
         for (BingoMessage value : BingoMessage.values()) {
             if (!text.contains(value.key)) {
                 ConsoleMessenger.log(ComponentUtils.MINI_BUILDER.deserialize("The message '<yellow>" + value.key + "</yellow>' in translation file <blue>" + text.getLocation() + text.getFileExtension() + "</blue> has no translation, using fallback (<green>English</green>)"));

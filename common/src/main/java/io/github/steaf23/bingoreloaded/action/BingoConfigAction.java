@@ -2,6 +2,7 @@ package io.github.steaf23.bingoreloaded.action;
 
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.ConfigurationOption;
+import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.lib.action.ActionResult;
 import io.github.steaf23.bingoreloaded.lib.action.ActionTree;
 import io.github.steaf23.bingoreloaded.lib.util.ComponentUtils;
@@ -83,23 +84,23 @@ public class BingoConfigAction extends ActionTree {
             return ActionResult.IGNORED; // logically this is incorrect_use but technically the command was not used incorrectly.
         }
 
-		String newValue = configuration.getOptionValue(option).toString();
+        if (option.requiresRestart()) {
+            BingoPlayerSender.sendMessage(Component.text("Saved " + optionKey + ". Restart the server to apply it.", NamedTextColor.GOLD), sender);
+            return ActionResult.SUCCESS;
+        }
+
+        String newValue = configuration.getOptionValue(option).toString();
 
         BingoPlayerSender.sendMessage(ComponentUtils.MINI_BUILDER.deserialize("Value of option <yellow>" + optionKey + "</yellow> has been set to: ")
                 .append(Component.text(newValue).color(getColorOfOptionValue(newValue))), sender);
-        switch (option.getEditUpdateTime()) {
-			case IMMEDIATE -> {
-			}
-			case AFTER_GAME -> {
-				BingoPlayerSender.sendMessage(ComponentUtils.MINI_BUILDER.deserialize("<gold> This option will be applied to the world at the end of the current/ upcoming game"), sender);
-			}
-			case AFTER_SESSION -> {
-				BingoPlayerSender.sendMessage(ComponentUtils.MINI_BUILDER.deserialize("<gold> This option will be applied after the server has restarted, on a new world in configuration MULTIPLE, or using the <red>/bingo reload</red> command"), sender);
-			}
-			case AFTER_SERVER_RESTART -> {
-				BingoPlayerSender.sendMessage(ComponentUtils.MINI_BUILDER.deserialize("<gold> This option will be applied after the server has been restarted, or using the <red>/bingo reload</red> command if it can be reloaded dynamically"), sender);
-			}
-		}
+        if (option == BingoOptions.LANGUAGE || option == BingoOptions.DISABLE_SCOREBOARD_SIDEBAR
+                || option == BingoOptions.ENABLE_DEBUG_LOGGING || option == BingoOptions.MINIMUM_PLAYER_COUNT) {
+            BingoPlayerSender.sendMessage(Component.text("Run /bingo reload config to refresh the current settings.", NamedTextColor.GOLD), sender);
+        } else if (option.getEditUpdateTime() == ConfigurationOption.EditUpdateTime.AFTER_SESSION) {
+            BingoPlayerSender.sendMessage(Component.text("This option applies to new sessions.", NamedTextColor.GOLD), sender);
+        } else if (option.getEditUpdateTime() == ConfigurationOption.EditUpdateTime.AFTER_GAME) {
+            BingoPlayerSender.sendMessage(Component.text("This option may take effect in the next game.", NamedTextColor.GOLD), sender);
+        }
 
         return ActionResult.SUCCESS;
     }

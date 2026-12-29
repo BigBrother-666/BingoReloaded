@@ -38,8 +38,7 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_SERVER_RESTART);
 	public static final ConfigurationOption<String> DEFAULT_WORLD_NAME = new StringOption("defaultWorldName")
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_SERVER_RESTART);
-	public static final ConfigurationOption<String> LANGUAGE = new StringOption("language")
-			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_SERVER_RESTART);
+	public static final ConfigurationOption<String> LANGUAGE = new StringOption("language");
 	public static final ConfigurationOption<Boolean> SAVE_PLAYER_STATISTICS = new BooleanOption("savePlayerStatistics");
 	public static final ConfigurationOption<ConfigGamemode> PLAYER_GAMEMODE_AFTER_GAME = new EnumOption<>("playerGamemodeAfterGame", ConfigGamemode.class, ConfigGamemode.SURVIVAL);
 	public static final ConfigurationOption<Boolean> VOTE_USING_COMMANDS_ONLY = new BooleanOption("voteUsingCommandsOnly");
@@ -81,7 +80,7 @@ public class BingoOptions {
 	public static final ConfigurationOption<Boolean> USE_VOTE_SYSTEM = new BooleanOption("useVoteSystem");
 	public static final ConfigurationOption<Boolean> PREVENT_PLAYER_GRIEFING = new BooleanOption("preventPlayerGriefing");
 	public static final ConfigurationOption<Boolean> TELEPORT_TO_LOBBY_AFTER_GAME = new BooleanOption("teleportToLobbyAfterGame.enabled");
-	public static final ConfigurationOption<Double> TELEPORT_TO_LOBBY_DELAY = new DoubleOption("teleportToLobbyAfterGame.delaySeconds");
+	public static final ConfigurationOption<Double> TELEPORT_TO_LOBBY_DELAY = new DoubleOption("teleportToLobbyAfterGame.delay");
 	public static final ConfigurationOption<Integer> TELEPORT_TO_LOBBY_SPREAD = new IntegerOption("teleportToLobbyAfterGame.spread");
 	public static final ConfigurationOption<BingoConfigurationData.VoteList> VOTE_LIST = new NonSerializableOption<>("voteList");
 
@@ -92,7 +91,7 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<PlayerTeleportStrategy> PLAYER_TELEPORT_STRATEGY = new EnumOption<>("playerTeleportStrategy", PlayerTeleportStrategy.class, PlayerTeleportStrategy.ALL)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
-	public static final ConfigurationOption<Boolean> TELEPORT_AFTER_DEATH = new BooleanOption("teleportAfterDeath");
+	public static final ConfigurationOption<Boolean> TELEPORT_AFTER_DEATH = new BooleanOption("teleportBackAfterDeathMessage");
 	public static final ConfigurationOption<Integer> TELEPORT_AFTER_DEATH_PERIOD = new IntegerOption("teleportAfterDeathPeriod").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> GO_UP_WAND_UP_DISTANCE = new IntegerOption("GoUpWand.upDistance");

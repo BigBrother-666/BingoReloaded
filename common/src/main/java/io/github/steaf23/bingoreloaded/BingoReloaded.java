@@ -58,6 +58,7 @@ import org.jetbrains.annotations.NotNull;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class BingoReloaded implements Namespaced {
@@ -131,12 +132,7 @@ public class BingoReloaded implements Namespaced {
 		}
 
 		this.config = new BingoConfigurationData(runtime.getConfigData());
-		runtime.onConfigReloaded(config);
-		DebugLogger.setLoggingEnabled(config.getOptionValue(BingoOptions.ENABLE_DEBUG_LOGGING));
-
-		useResourcePack = config.getOptionValue(BingoOptions.USE_INCLUDED_RESOURCE_PACK);
-		String language = config.getOptionValue(BingoOptions.LANGUAGE).replace(".yml", "");
-		setLanguage(language);
+		applyConfiguration();
 		BingoSound.setSounds(getDataAccessor("sounds"));
 
 		this.textureData = new TexturedMenuData();
@@ -235,8 +231,23 @@ public class BingoReloaded implements Namespaced {
 		return accessorMap.containsKey(name);
 	}
 
+	private void applyConfiguration() {
+		DebugLogger.setLoggingEnabled(config.getOptionValue(BingoOptions.ENABLE_DEBUG_LOGGING));
+		useResourcePack = config.getOptionValue(BingoOptions.USE_INCLUDED_RESOURCE_PACK);
+		setLanguage(config.getOptionValue(BingoOptions.LANGUAGE).replace(".yml", ""));
+		runtime.onConfigReloaded(config);
+	}
+
+	public Set<String> reloadConfiguration() {
+		Set<String> restartRequired = config.reload();
+		applyConfiguration();
+		gameManager.refreshLobbies();
+		return restartRequired;
+	}
+
 	public void reloadScoreboards() {
 		getDataAccessor("scoreboards").load();
+		runtime.onConfigReloaded(config);
 	}
 
 	public void reloadPlaceholders() {
@@ -264,7 +275,7 @@ public class BingoReloaded implements Namespaced {
 		getDataAccessor("data/teams").load();
 		getDataAccessor("data/players").load();
 		getDataAccessor("data/lobby").load();
-		getDataAccessor("data/history").load();
+		getDataAccessor("data/leaderboard").load();
 		getDataAccessor("data/tags").load();
 	}
 
@@ -281,32 +292,37 @@ public class BingoReloaded implements Namespaced {
 		language = "languages/" + language;
 
 		// only reload the language when it exists
-		if (platform.getResource(language + ".yml") != null) {
+		try (var resource = platform.getResource(language + ".yml")) {
+			if (resource == null) {
+				ConsoleMessenger.error("Could not find language " + language);
+				return;
+			}
 			BingoMessage.setLanguage(runtime.getLanguageData(language));
 
 			runtime.onLanguageUpdated();
 
 			ConsoleMessenger.log(BingoMessage.CHANGED_LANGUAGE.asPhrase().color(NamedTextColor.GREEN));
-		} else {
-			ConsoleMessenger.error("Could not set language, a translation for language '" + language + "' could not be found!");
+		} catch (java.io.IOException e) {
+			ConsoleMessenger.error("Could not read language " + language + ": " + e.getMessage());
 		}
 	}
 
-	public void reloadManager() {
+	public boolean reloadManager() {
 		if (gameManager != null) {
-			for (String name : gameManager.getSessionNames()) {
-				gameManager.endGame(name);
-
-				// Reset player data regardless of whether saving player information is enabled, because we need to begin with a clean slate.
-				for (UUID playerId : gameManager.getPlayerData().getSavedPlayers()) {
-					PlayerHandle player = platform.getPlayerFromUniqueId(playerId);
-
-					if (player != null) {
-						gameManager.getPlayerData().loadPlayer(player);
-					}
+			// Check every session before touching any of the worlds.
+			if (!gameManager.canReloadWorlds()) {
+				return false;
+			}
+			for (UUID playerId : gameManager.getPlayerData().getSavedPlayers()) {
+				PlayerHandle player = platform.getPlayerFromUniqueId(playerId);
+				if (player != null) {
+					gameManager.getPlayerData().loadPlayer(player);
 				}
-
-				gameManager.destroySession(name);
+			}
+			if (!(gameManager instanceof SingularGameManager)) {
+				for (String name : gameManager.getSessionNames()) {
+					gameManager.destroySession(name);
+				}
 			}
 			gameManager.onPluginDisable();
 		}
@@ -319,6 +335,7 @@ public class BingoReloaded implements Namespaced {
 
 		this.gameManager.setup(config.getOptionValue(BingoOptions.DEFAULT_WORLDS));
 		runtime.registerActions(config);
+		return true;
 	}
 
 	@KeyPattern.Namespace

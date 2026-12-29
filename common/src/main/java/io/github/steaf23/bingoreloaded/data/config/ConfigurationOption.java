@@ -56,6 +56,10 @@ public abstract class ConfigurationOption<Data>
         return getEditUpdateTime() != EditUpdateTime.IMPOSSIBLE && !isLocked();
     }
 
+    public boolean requiresRestart() {
+        return editUpdate == EditUpdateTime.AFTER_SERVER_RESTART;
+    }
+
     public boolean isLocked() {
         return locked;
     }
