@@ -32,6 +32,8 @@ game:
     no_card: "Impossible de démarrer la partie en utilisant la grille '{0}' car elle n'existe pas!" # 0: card_name
     chosen_settings: "Démarrage du jeu de bingo! <gold>Déplacez votre curseur ici</gold> pour voir tous les paramètres."
   end:
+    line_finish: "L’équipe {0} a complété une ligne et termine à la place n° {1} ! ({1}/{2})"
+    line_winners: "Partie terminée ! Équipes gagnantes : {0}"
     bingo: "Félicitations! L'équipe {0} a remporté la partie de Bingo!" # 0: winning team
   postgame:
     start: "Ce jeu va rouvrir dans {0} secondes" # 0: time until restart (seconds)

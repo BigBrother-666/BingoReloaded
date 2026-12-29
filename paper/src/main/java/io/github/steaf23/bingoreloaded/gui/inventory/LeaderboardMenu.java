@@ -107,7 +107,7 @@ public class LeaderboardMenu extends BasicMenu {
 		List<SettingsGroup> groupedSettings = categorizeByPresets ? groupSettingsByPreset(allSettings) : groupSettingsInSameBracket(allSettings);
 		for (SettingsGroup group : groupedSettings) {
 			List<GameRecord> records = this.leaderboard.getGamesFilteredBy(record -> {
-				if(record.winningTeam() == null || record.winningTeam().isEmpty()) {
+				if (record.winningTeams().isEmpty()) {
 					return false;
 				}
 
@@ -145,9 +145,12 @@ public class LeaderboardMenu extends BasicMenu {
 					}
 
 					List<Component> description = new ArrayList<>();
-					description.add(team.team().nameComponent().color(team.team().color()).decorate(TextDecoration.BOLD));
-					for (GameRecord.ParticipantRecord participant : team.participants().stream().sorted(Comparator.comparingInt(GameRecord.ParticipantRecord::contribution).reversed()).toList()) {
-						description.add(Component.text(participant.displayName()));
+					for (String id : game.winningTeams()) {
+						GameRecord.TeamRecord winner = game.teams().get(id);
+						description.add(winner.team().nameComponent().color(winner.team().color()).decorate(TextDecoration.BOLD));
+						for (GameRecord.ParticipantRecord participant : winner.participants().stream().sorted(Comparator.comparingInt(GameRecord.ParticipantRecord::contribution).reversed()).toList()) {
+							description.add(Component.text(participant.displayName()));
+						}
 					}
 
 					List<String> scoreString = new ArrayList<>();

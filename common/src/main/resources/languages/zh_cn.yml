@@ -32,6 +32,8 @@ game:
     no_card: "无法使用不存在卡片 '{0}' 开始游戏！" # 0: card_name
     chosen_settings: "BINGO 游戏启动中！ <gold>将光标移至 这里</gold> 来查看所有设置。"
   end:
+    line_finish: "{0} 第 {1} 个完成连线！（{1}/{2}）"
+    line_winners: "比赛结束！获胜队伍为 {0}。"
     bingo: "恭喜队伍 {0} 赢得了本次 BINGO 游戏的胜利！" # 0: winning team
   postgame:
     start: "游戏将于 {0} 秒后重启" # 0: time until restart (seconds)

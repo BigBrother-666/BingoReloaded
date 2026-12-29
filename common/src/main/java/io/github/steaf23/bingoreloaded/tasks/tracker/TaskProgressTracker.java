@@ -345,7 +345,7 @@ public class TaskProgressTracker
             return false;
         }
 
-        if (!(player.getSession().getPhase() instanceof BingoGame)) {
+        if (player.getSession().getPhase() != game || player.getTeam() == null || player.getTeam().outOfTheGame) {
             return false;
         }
 

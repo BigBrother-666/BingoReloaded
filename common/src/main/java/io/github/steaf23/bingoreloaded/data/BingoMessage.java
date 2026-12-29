@@ -60,6 +60,8 @@ public enum BingoMessage
     DEATHMATCH_SEARCH("game.deathmatch.search"),
     DEATHMATCH_ITEM("game.deathmatch.item"),
     BINGO("game.end.bingo"),
+    BINGO_FINISH("game.end.line_finish"),
+    BINGO_WINNERS("game.end.line_winners"),
     LEAVE("game.player.leave"),
     NOT_STARTED("game.player.no_start"),
     NO_PLAYER_CARD("game.player.no_card"),

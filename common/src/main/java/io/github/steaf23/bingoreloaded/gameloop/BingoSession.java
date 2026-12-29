@@ -46,6 +46,8 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -63,6 +65,7 @@ public class BingoSession implements ForwardingAudience
     private final BingoConfigurationData config;
     private final TeamDisplay teamDisplay;
     private final BingoItems items;
+    private final Map<UUID, PlayerGamemode> pendingPostGameModes = new HashMap<>();
 
     // A bingo session controls 1 group of worlds
     private WorldGroup worlds;
@@ -264,6 +267,14 @@ public class BingoSession implements ForwardingAudience
 		};
 		if (mode != null) {
 			getPlayersInWorld().forEach(p -> p.setGamemode(mode));
+			// Winners who disconnected while spectating missed the world-wide mode change.
+			for (var members : game.getFinishedTeams().values()) {
+				for (BingoParticipant member : members) {
+					if (member instanceof BingoPlayer && gameManager.getPlatform().getPlayerFromUniqueId(member.getId()) == null) {
+						pendingPostGameModes.put(member.getId(), mode);
+					}
+				}
+			}
 		}
 
 		phase = new PostGamePhase(this, gameRestartTime);
@@ -318,6 +329,10 @@ public class BingoSession implements ForwardingAudience
 
     public void onPlayerJoinedSessionWorld(PlayerHandle player) {
         gameManager.getPlatform().runTask(t -> {
+            PlayerGamemode pendingMode = pendingPostGameModes.remove(player.uniqueId());
+            if (pendingMode != null && !isRunning() && player.gamemode() == PlayerGamemode.SPECTATOR) {
+                player.setGamemode(pendingMode);
+            }
             teamManager.handlePlayerJoinedSessionWorld(player);
             phase.handlePlayerJoinedSessionWorld(player);
 
@@ -356,7 +371,11 @@ public class BingoSession implements ForwardingAudience
                 return;
             }
 
-            if (teamManager.getActiveTeams().getOnlineTeamCount() <= 1 || teamManager.getActiveTeams().getAllOnlineParticipants().isEmpty()) {
+            long onlineTeams = teamManager.getActiveTeams().getOnlineTeamCount();
+            if (onlineTeams == 1 && phase instanceof BingoGame game && game.requiresMultipleTeams()) {
+                return;
+            }
+            if (onlineTeams <= 1) {
                 if (isRunning()) {
                     ConsoleMessenger.log(Component.text("Ending game because there is no competition anymore.").color(NamedTextColor.LIGHT_PURPLE), Component.text(worlds.worldName()));
                 }

@@ -4,6 +4,7 @@ import io.github.steaf23.bingoreloaded.data.TeamData;
 import io.github.steaf23.bingoreloaded.data.record.GameRecord;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataStorage;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataStorageSerializer;
+import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,6 +22,9 @@ public class GameRecordSerializer implements DataStorageSerializer<GameRecord> {
 		storage.setString("settings", value.settingsId());
 		storage.setString("settings_type", value.settingsType().configName);
 		storage.setString("winning_team", value.winningTeam());
+		if (value.winningTeams().size() > 1) {
+			storage.setList("winning_teams", TagDataType.STRING, value.winningTeams());
+		}
 		storage.setLong("timestamp", value.timestamp().getTime());
 		storage.setLong("game_time", value.playTime());
 
@@ -42,7 +46,7 @@ public class GameRecordSerializer implements DataStorageSerializer<GameRecord> {
 			}
 		}
 		GameRecord.SettingsType settingsType = GameRecord.SettingsType.fromString(storage.getString("settings_type", "custom"));
-		String winningTeam = storage.getString("winning_team", "");
+		List<String> winningTeams = storage.getList("winning_teams", TagDataType.STRING);
 		long time = storage.getLong("timestamp", 0);
 		Date date = new Date(time);
 		long gameTime = storage.getLong("game_time", 0);
@@ -53,7 +57,10 @@ public class GameRecordSerializer implements DataStorageSerializer<GameRecord> {
 			teams.put(teamId, team);
 		}
 
-		return new GameRecord(settings, settingsType, teams, winningTeam, date, gameTime);
+		if (winningTeams.isEmpty()) {
+			return new GameRecord(settings, settingsType, teams, storage.getString("winning_team", ""), date, gameTime);
+		}
+		return new GameRecord(settings, settingsType, teams, winningTeams, date, gameTime);
 	}
 
 	private GameRecord.TeamRecord readTeam(DataStorage storage) {

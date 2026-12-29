@@ -83,6 +83,8 @@ public class BingoGame implements GamePhase
     private GameTimer timer;
     private CountdownTimer startingTimer;
     private boolean gameStarted;
+    private boolean ended;
+    private final BingoFinishes finishes;
     private boolean worldsRetired;
     private final ActionBarManager actionBarManager;
     //Used to override bed spawns if they get broken to reset spawn point to game spawn point.
@@ -102,6 +104,8 @@ public class BingoGame implements GamePhase
 		this.session = session;
         this.config = config;
         this.teamManager = session.teamManager;
+        this.finishes = new BingoFinishes(settings.mode(), config.getOptionValue(BingoOptions.BINGO_TEAMS_TO_FINISH),
+                Math.toIntExact(teamManager.getActiveTeams().getOnlineTeamCount()));
         this.scoreboard = session.gameInfoMenu;
         this.settings = settings;
         this.actionBarManager = new ActionBarManager(session);
@@ -253,7 +257,7 @@ public class BingoGame implements GamePhase
         }
 
         platform.runTask(BingoReloaded.ONE_SECOND, task -> {
-            if (!worldsRetired) {
+            if (!ended && !worldsRetired) {
                 startingTimer.start();
             }
         });
@@ -263,7 +267,40 @@ public class BingoGame implements GamePhase
         return gameStarted;
     }
 
+    private Map<UUID, String> getWinningPlayers(@Nullable BingoTeam winningTeam) {
+        Map<UUID, String> winningPlayers = new HashMap<>();
+        if (!getFinishedTeams().isEmpty()) {
+            for (var members : getFinishedTeams().values()) {
+                for (BingoParticipant member : members) {
+                    if (member instanceof BingoPlayer) {
+                        winningPlayers.put(member.getId(), member.getName());
+                    }
+                }
+            }
+        } else if (winningTeam != null) {
+            for (BingoParticipant member : winningTeam.getMembers()) {
+                member.sessionPlayer().ifPresent(p -> winningPlayers.put(p.uniqueId(), p.playerName()));
+            }
+        }
+        return winningPlayers;
+    }
+
     public void end(@Nullable BingoTeam winningTeam) {
+        if (ended) {
+            return;
+        }
+        ended = true;
+        Map<UUID, String> winningPlayers = getWinningPlayers(winningTeam);
+        List<PlayerHandle> losingPlayers = teamManager.getParticipants().stream()
+                .filter(p -> p.getTeam() != null && !winningPlayers.containsKey(p.getId()))
+                .flatMap(p -> p.sessionPlayer().stream())
+                .toList();
+        if (winningTeam != null) {
+            winningPlayers.keySet().forEach(id -> BingoReloaded.incrementPlayerStat(id, BingoStatType.WINS));
+            losingPlayers.forEach(player -> BingoReloaded.incrementPlayerStat(player, BingoStatType.LOSSES));
+            playSound(BingoSound.GAME_WON.sound());
+        }
+
         // If the starting timer was still running
         if (startingTimer != null) {
             startingTimer.stop();
@@ -307,26 +344,11 @@ public class BingoGame implements GamePhase
             });
         }
 
-		List<BingoParticipant> allParticipants = session.teamManager.getParticipants().stream()
-                .filter( p -> p.getTeam() != null)
-                .toList();
-
-        List<PlayerHandle> winningPlayers = allParticipants.stream()
-                .filter(p -> p.getTeam() != null && p.getTeam().equals(winningTeam) && p.sessionPlayer().isPresent())
-                .map(p -> p.sessionPlayer().orElseThrow())
-                .toList();
-
-        List<PlayerHandle> losingPlayers = allParticipants.stream()
-                .filter(p -> p.sessionPlayer().isPresent())
-                .map(p -> p.sessionPlayer().orElseThrow())
-                .filter(handle -> !winningPlayers.contains(handle))
-                .toList();
-
         List<String> commandWinningPlayers = config.getOptionValue(BingoOptions.SEND_COMMAND_AFTER_GAME_END_WINNING_PLAYERS);
         for (String cmd : commandWinningPlayers) {
             platform.runTask(task -> {
-                for (var player : winningPlayers) {
-                    String commandToSend = cmd.replace("{player}", player.playerName());
+                for (String name : winningPlayers.values()) {
+                    String commandToSend = cmd.replace("{player}", name);
                     platform.sendConsoleCommand(commandToSend);
                 }
             });
@@ -347,21 +369,50 @@ public class BingoGame implements GamePhase
     }
 
     public void bingo(@NotNull BingoTeam team) {
-        BingoMessage.BINGO.sendToAudience(session, team.getColoredName());
-        for (BingoParticipant p : getTeamManager().getParticipants()) {
-            if (p.sessionPlayer().isEmpty())
-                continue;
-
-            PlayerHandle player = p.sessionPlayer().get();
-
-            if (team.equals(p.getTeam())) {
-                BingoReloaded.incrementPlayerStat(player, BingoStatType.WINS);
-            } else {
-                BingoReloaded.incrementPlayerStat(player, BingoStatType.LOSSES);
-            }
+        if (ended) {
+            return;
         }
-        playSound(BingoSound.GAME_WON.sound());
+        if (requiresMultipleTeams()) {
+            finishLine(team);
+            return;
+        }
+        BingoMessage.BINGO.sendToAudience(session, team.getColoredName());
         end(team);
+    }
+
+    public Map<BingoTeam, List<BingoParticipant>> getFinishedTeams() {
+        return finishes.teams();
+    }
+
+    public boolean requiresMultipleTeams() {
+        return finishes.target() > 1;
+    }
+
+    private void finishLine(BingoTeam team) {
+        if (!finishes.record(team)) {
+            return;
+        }
+        BingoMessage.BINGO_FINISH.sendToAudience(session, team.getColoredName(),
+                Component.text(finishes.teams().size()), Component.text(finishes.target()));
+        for (BingoParticipant member : team.getMembers()) {
+            member.takeEffects(false);
+            member.sessionPlayer().ifPresent(player -> player.setGamemode(PlayerGamemode.SPECTATOR));
+        }
+        checkRemainingTeams();
+    }
+
+    private void checkRemainingTeams() {
+        if (!ended && requiresMultipleTeams() && finishes.shouldEnd(teamManager.getActiveTeams().getAllOnlineParticipants())) {
+            endWithFinishers();
+        }
+    }
+
+    private void endWithFinishers() {
+        var winners = finishes.teams().sequencedKeySet();
+        Component names = Component.join(JoinConfiguration.commas(true),
+                winners.stream().map(BingoTeam::getColoredName).toList());
+        BingoMessage.BINGO_WINNERS.sendToAudience(session, names);
+        end(winners.getFirst());
     }
 
     public long getGameTime() {
@@ -399,7 +450,7 @@ public class BingoGame implements GamePhase
     }
 
     public void returnCardToPlayer(int cardSlot, BingoParticipant participant) {
-        if (participant.sessionPlayer().isEmpty())
+        if (participant.sessionPlayer().isEmpty() || getFinishedTeams().containsKey(participant.getTeam()))
             return;
 
 		StackHandle cardItem = getSession().getGameManager().getRuntime().createCardItemForPlayer(participant);
@@ -731,6 +782,11 @@ public class BingoGame implements GamePhase
         if (!(participant instanceof BingoPlayer bingoPlayer))
             return EventResults.playerRespawnResult(false, false, null);
 
+        if (getFinishedTeams().containsKey(participant.getTeam())) {
+            player.setGamemode(PlayerGamemode.SPECTATOR);
+            return EventResults.playerRespawnResult(false, false, null);
+        }
+
         if (!settings.effects().contains(EffectOptionFlags.KEEP_INVENTORY)) {
             returnCardToPlayer(settings.kit().getCardSlot(), bingoPlayer);
             bingoPlayer.giveKit(settings.kit());
@@ -762,6 +818,13 @@ public class BingoGame implements GamePhase
     }
 
     public void endWithPotentialWinner(boolean canDeathmatch) {
+        if (ended) {
+            return;
+        }
+        if (!getFinishedTeams().isEmpty()) {
+            endWithFinishers();
+            return;
+        }
         BingoTeam leadingTeam = getTeamManager().getActiveTeams().getLeadingTeam();
 
         Set<BingoTeam> tiedTeams = new HashSet<>();
@@ -876,16 +939,20 @@ public class BingoGame implements GamePhase
         if (!(participant instanceof BingoPlayer bingoPlayer))
             return;
 
+        if (getFinishedTeams().containsKey(participant.getTeam())) {
+            player.setGamemode(PlayerGamemode.SPECTATOR);
+            return;
+        }
         bingoPlayer.giveEffects(settings.effects(), config.getOptionValue(BingoOptions.GRACE_PERIOD));
     }
 
     @Override
     public void handlePlayerLeftSessionWorld(PlayerHandle player) {
         BingoParticipant participant = teamManager.getPlayerAsParticipant(player);
-        if (!(participant instanceof BingoPlayer bingoPlayer))
-            return;
-
-        bingoPlayer.takeEffects(false);
+        if (participant instanceof BingoPlayer bingoPlayer) {
+            bingoPlayer.takeEffects(false);
+        }
+        checkRemainingTeams();
     }
 
     @Override
@@ -898,15 +965,22 @@ public class BingoGame implements GamePhase
         if (!(event.participant() instanceof BingoPlayer player))
             return;
 
+        if (getFinishedTeams().containsKey(player.getTeam())) {
+            player.sessionPlayer().ifPresent(handle -> handle.setGamemode(PlayerGamemode.SPECTATOR));
+            return;
+        }
         player.giveEffects(settings.effects(), config.getOptionValue(BingoOptions.GRACE_PERIOD));
     }
 
     @Override
     public void handleParticipantLeftTeam(BingoEvents.TeamParticipantEvent event) {
-        if (!(event.participant() instanceof BingoPlayer player))
-            return;
-
-        player.takeEffects(false);
+        if (event.participant() instanceof BingoPlayer player) {
+            player.takeEffects(false);
+        }
+        if (requiresMultipleTeams() && !getFinishedTeams().isEmpty()) {
+            // Switching teams emits a leave followed by a join in the same tick.
+            platform.runTask(task -> checkRemainingTeams());
+        }
     }
 
 	@Override

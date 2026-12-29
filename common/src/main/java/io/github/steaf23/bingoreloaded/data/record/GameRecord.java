@@ -7,7 +7,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public record GameRecord(String settingsId, SettingsType settingsType, Map<String, TeamRecord> teams, String winningTeam, Date timestamp, long playTime) {
+public record GameRecord(String settingsId, SettingsType settingsType, Map<String, TeamRecord> teams, List<String> winningTeams, Date timestamp, long playTime) {
+
+	public GameRecord {
+		winningTeams = List.copyOf(winningTeams);
+	}
+
+	public GameRecord(String settingsId, SettingsType settingsType, Map<String, TeamRecord> teams, String winningTeam, Date timestamp, long playTime) {
+		this(settingsId, settingsType, teams, winningTeam == null || winningTeam.isEmpty() ? List.of() : List.of(winningTeam), timestamp, playTime);
+	}
+
+	public String winningTeam() {
+		return winningTeams.isEmpty() ? "" : winningTeams.getFirst();
+	}
 
 	public record TeamRecord(int score, TeamData.TeamTemplate team, List<ParticipantRecord> participants) {
 	}

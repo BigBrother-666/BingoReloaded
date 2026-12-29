@@ -80,6 +80,16 @@ public class BingoConfigurationData
                 config.getList("voteList.cardsizes", TagDataType.STRING)));
 
         // Gameplay
+        setOptionValueForce(BingoOptions.BINGO_TEAMS_TO_FINISH, name -> {
+            if (!config.contains(name)) {
+                return BingoFinishOption.Goal.FIRST_TEAM;
+            }
+            String value = config.getString(name, Integer.toString(config.getInt(name, 0)));
+            return BingoOptions.BINGO_TEAMS_TO_FINISH.fromString(value).orElseGet(() -> {
+                ConsoleMessenger.warn("Invalid bingoTeamsToFinish. Expected a positive team count or a percentage up to 100%. Using 1.");
+                return BingoFinishOption.Goal.FIRST_TEAM;
+            });
+        });
         setOptionValueForce(BingoOptions.STARTING_COUNTDOWN_TIME, name -> config.getInt(name, 10));
         setOptionValueForce(BingoOptions.TELEPORT_MAX_DISTANCE, name -> config.getInt(name, 1000000));
         setOptionValueForce(BingoOptions.PLAYER_TELEPORT_STRATEGY, name -> BingoOptions.PlayerTeleportStrategy.valueOf(config.getString(name, "ALL")));

@@ -32,6 +32,8 @@ game:
     no_card: "Игра не может быть начата с карточкой «{0}», так как она не существует!" # DYNAMIC 0: card_name
     chosen_settings: "Бинго начинается! <gold>Наведитесь на этот текст<reset> для просмотра всех настроек."
   end:
+    line_finish: "Команда {0} собрала линию и заняла место №{1}! ({1}/{2})"
+    line_winners: "Игра окончена! Победили команды: {0}"
     bingo: "Поздравляем! {0} победили в бинго!" # DYNAMIC 0: winning team
   postgame:
     start: "Игра перезапустится через {0} сек." # DYNAMIC 0: time until restart (seconds)

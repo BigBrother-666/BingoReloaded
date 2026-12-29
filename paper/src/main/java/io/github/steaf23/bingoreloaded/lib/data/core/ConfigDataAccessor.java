@@ -1,5 +1,6 @@
 package io.github.steaf23.bingoreloaded.lib.data.core;
 
+import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.lib.api.PaperServerSoftware;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -50,6 +51,8 @@ public class ConfigDataAccessor extends YamlDataStorage implements DataAccessor
                 Object expected = defaults.get(key);
                 Object value = candidate.get(key);
                 if (value == null) continue;
+                // The finish goal accepts counts and percentage strings and validates both on load.
+                if (key.equals(BingoOptions.BINGO_TEAMS_TO_FINISH.getConfigName())) continue;
                 if ((expected instanceof Boolean && !(value instanceof Boolean))
                         || (expected instanceof Integer && !(value instanceof Integer))
                         || (expected instanceof Double && !(value instanceof Number))

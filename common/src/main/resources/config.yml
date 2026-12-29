@@ -224,7 +224,15 @@ disableStatistics: false # true or false
 disableNether: false
 disableTheEnd: false
 
+# Regular Bingo only. End after this many teams complete a line.
+# Use a positive number (2) or a percentage ("30%", rounded up) of the starting teams.
+# The target is capped at the starting team count. "100%" waits for all teams.
+# With multiple winners, finished teams spectate and all receive the winning rewards.
+# If teams leave, the game ends once every remaining team has finished.
+bingoTeamsToFinish: 1
+
 # If true, bingo games will end automatically when there is only 1 team left online in the world or when everyone has left.
+# With a multi-team Bingo target, a lone unfinished team can keep playing.
 endGameWithoutTeams: true # true or false
 
 # Settings that only apply when playing the Hotswap gamemode

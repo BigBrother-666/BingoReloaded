@@ -85,6 +85,8 @@ public class BingoOptions {
 	public static final ConfigurationOption<BingoConfigurationData.VoteList> VOTE_LIST = new NonSerializableOption<>("voteList");
 
 	// Gameplay
+	public static final ConfigurationOption<BingoFinishOption.Goal> BINGO_TEAMS_TO_FINISH = new BingoFinishOption("bingoTeamsToFinish")
+			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> STARTING_COUNTDOWN_TIME = new IntegerOption("startingCountdownTime").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> TELEPORT_MAX_DISTANCE = new IntegerOption("teleportMaxDistance").withMin(0)

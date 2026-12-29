@@ -32,6 +32,8 @@ game:
     no_card: "Bingo kan niet gestart worden met de kaart '{0}' want deze kaart bestaat niet!" # 0: card_name
     chosen_settings: "Bingo-spel starten! <gold>Beweeg je cursor hier</gold> om alle instellingen te bekijken."
   end:
+    line_finish: "Team {0} heeft als nummer {1} een lijn voltooid! ({1}/{2})"
+    line_winners: "Spel afgelopen! Winnende teams: {0}"
     bingo: "Gefeliciteerd, team {0} heeft het spel gewonnen!" # 0: winning team
   postgame:
     start: "Het spel zal geopend worden in {0} seconde(n)" # 0: time until restart (seconds)

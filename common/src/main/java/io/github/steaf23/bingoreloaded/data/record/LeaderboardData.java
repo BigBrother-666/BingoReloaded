@@ -6,6 +6,7 @@ import io.github.steaf23.bingoreloaded.data.TeamData;
 import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataAccessor;
 import io.github.steaf23.bingoreloaded.lib.util.ComponentUtils;
+import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
 import io.github.steaf23.bingoreloaded.settings.BingoSettings;
 import io.github.steaf23.bingoreloaded.settings.BingoSettingsBuilder;
@@ -13,6 +14,7 @@ import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemode;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -59,20 +61,28 @@ public class LeaderboardData {
 	public void saveGame(BingoSettingsBuilder originalSettings, BingoGame game, @Nullable BingoTeam winningTeam) {
 
 		Map<String, GameRecord.TeamRecord> teams = new HashMap<>();
-		for (BingoTeam team : game.getTeamManager().getActiveTeams()) {
+		Map<BingoTeam, Collection<BingoParticipant>> rosters = new HashMap<>();
+		game.getTeamManager().getActiveTeams().forEach(team -> rosters.put(team, team.getMembers()));
+		rosters.putAll(game.getFinishedTeams());
+		rosters.forEach((team, members) -> {
 			int score = team.getCompleteCount();
 			TeamData.TeamTemplate template = new TeamData.TeamTemplate(ComponentUtils.MINI_BUILDER.serialize(team.getName()), team.getColor());
 
-			List<GameRecord.ParticipantRecord> participants = team.getMembers().stream()
-					.map(p -> new GameRecord.ParticipantRecord(p.getAmountOfTaskCompleted(), p.getName(), p.getId()))
+			List<GameRecord.ParticipantRecord> participants = members.stream()
+					.map(p -> new GameRecord.ParticipantRecord(team.getCard().map(card -> card.getCompleteCount(p)).orElse(0), p.getName(), p.getId()))
 					.toList();
 			teams.put(team.getIdentifier(), new GameRecord.TeamRecord(score, template, participants));
-		}
+		});
 
 		boolean preset = !originalSettings.preset().isEmpty() && game.getSettings().equals(originalSettings.view());
 		String settingsId = preset ? originalSettings.preset() : getOrCreateSettingsIdFromGame(game);
 
-		GameRecord record = new GameRecord(preset ? originalSettings.preset() : settingsId, preset ? GameRecord.SettingsType.PRESET : GameRecord.SettingsType.CUSTOM, teams, winningTeam == null ? "" : winningTeam.getIdentifier(), new Date(), game.getGameTimePassed());
+		List<String> winners = game.getFinishedTeams().keySet().stream().map(BingoTeam::getIdentifier).toList();
+		if (winners.isEmpty() && winningTeam != null) {
+			winners = List.of(winningTeam.getIdentifier());
+		}
+		GameRecord record = new GameRecord(preset ? originalSettings.preset() : settingsId,
+				preset ? GameRecord.SettingsType.PRESET : GameRecord.SettingsType.CUSTOM, teams, winners, new Date(), game.getGameTimePassed());
 		List<GameRecord> newRecords = new ArrayList<>(getAllRecords());
 		newRecords.add(record);
 

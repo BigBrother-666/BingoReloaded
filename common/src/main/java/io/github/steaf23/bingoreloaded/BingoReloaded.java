@@ -155,10 +155,14 @@ public class BingoReloaded implements Namespaced {
 	}
 
 	public static void incrementPlayerStat(PlayerHandle player, BingoStatType stat) {
+		incrementPlayerStat(player.uniqueId(), stat);
+	}
+
+	public static void incrementPlayerStat(UUID playerId, BingoStatType stat) {
 		boolean savePlayerStatistics = INSTANCE.config.getOptionValue(BingoOptions.SAVE_PLAYER_STATISTICS);
 		if (savePlayerStatistics) {
 			BingoStatData statsData = new BingoStatData(INSTANCE.platform);
-			statsData.incrementPlayerStat(player, stat);
+			statsData.incrementPlayerStat(playerId, stat, 1);
 		}
 	}
 

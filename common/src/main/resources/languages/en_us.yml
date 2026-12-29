@@ -31,6 +31,8 @@ game:
     no_card: "Cannot start game with the card '{0}' because it does not exist!" # DYNAMIC 0: card_name
     chosen_settings: "Starting bingo game! <gold>Move your cursor here</gold> to view all settings."
   end:
+    line_finish: "Team {0} completed a line in place #{1}! ({1}/{2})"
+    line_winners: "Game over! Winning teams: {0}"
     bingo: "Congratulations! Team {0} has won the Bingo!" # DYNAMIC 0: winning team
   postgame:
     start: "This game will re-open in {0} seconds" # DYNAMIC 0: time until restart (seconds)

@@ -104,7 +104,7 @@ public class GameTask
 
             Component[] desc = BingoMessage.COMPLETED_LORE.asMultiline(NamedTextColor.DARK_PURPLE,
                     completedBy.getDisplayName()
-                            .color(completedBy.getTeam().getColor())
+                            .color(completedByTeam.getColor())
                             .decorate(TextDecoration.BOLD)
                             .decorate(TextDecoration.ITALIC),
                     Component.text(timeString)

@@ -12,6 +12,42 @@ class BingoConfigurationDataTest {
     private final BingoConfigurationData config = new BingoConfigurationData(source);
 
     @Test
+    void readsNumericAndPercentageFinishGoalsFromConfigAndCommands() {
+        var option = BingoOptions.BINGO_TEAMS_TO_FINISH;
+        assertEquals(1, config.getOptionValue(option).requiredTeams(8));
+        source.setInt("bingoTeamsToFinish", 2);
+        config.reload();
+        assertEquals(2, config.getOptionValue(option).requiredTeams(8));
+        assertEquals(1, config.getOptionValue(option).requiredTeams(1));
+
+        source.setString("bingoTeamsToFinish", "30%");
+        config.reload();
+        var goal = config.getOptionValue(option);
+        assertEquals(1, goal.requiredTeams(3));
+        assertEquals(2, goal.requiredTeams(5));
+        assertEquals(3, goal.requiredTeams(8));
+        assertEquals(3, goal.requiredTeams(10));
+        assertTrue(config.setOptionValueFromString(option, "100%"));
+        config.reload();
+        assertEquals(8, config.getOptionValue(option).requiredTeams(8));
+        assertEquals(3, goal.requiredTeams(8));
+        assertTrue(config.setOptionValueFromString(option, "2"));
+        config.reload();
+        assertEquals(2, config.getOptionValue(option).requiredTeams(8));
+    }
+
+    @Test
+    void rejectsInvalidTargetsAndRoundsPercentagesExactly() {
+        var option = BingoOptions.BINGO_TEAMS_TO_FINISH;
+        for (String invalid : new String[]{"", "-1", "0", "2.5", "0%", "101%", "ten", "30%%"}) {
+            assertFalse(config.setOptionValueFromString(option, invalid), invalid);
+        }
+        assertEquals(1, config.getOptionValue(option).requiredTeams(8));
+        assertEquals(7, option.fromString("7%").orElseThrow().requiredTeams(100));
+        assertEquals(2, option.fromString("12.5%").orElseThrow().requiredTeams(9));
+    }
+
+    @Test
     void reloadReadsDiskAndRefreshesTheExistingObject() {
         source.onLoad = () -> {
             source.setInt("minimumPlayerCount", 3);
