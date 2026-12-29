@@ -34,7 +34,7 @@ public class PostGamePhase implements GamePhase
     @Override
     public void setup() {
         if (timer.getStartTime() <= 0) {
-            session.prepareNextGame();
+            session.finishPostGame();
             timer.stop();
             return;
         }
@@ -102,7 +102,7 @@ public class PostGamePhase implements GamePhase
     }
 
     private void onTimerFinished() {
-        session.prepareNextGame();
+        session.finishPostGame();
         timer.stop();
     }
 

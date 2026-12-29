@@ -66,6 +66,7 @@ import io.github.steaf23.bingoreloaded.settings.PlayerKit;
 import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemodes;
 import io.github.steaf23.bingoreloaded.util.bstats.Metrics;
 import io.github.steaf23.bingoreloaded.world.CustomWorldCreator;
+import io.github.steaf23.bingoreloaded.world.PaperWorldResetter;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -278,6 +279,11 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	@Override
 	public WorldHandle createBingoWorld(String worldName, Key generationOptions) {
 		return CustomWorldCreator.createWorld(platform, worldName, generationOptions);
+	}
+
+	@Override
+	public PaperWorldResetter worldResetter() {
+		return new PaperWorldResetter(this);
 	}
 
 	@Override

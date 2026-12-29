@@ -6,6 +6,7 @@ import io.github.steaf23.bingoreloaded.api.TeamDisplay;
 import io.github.steaf23.bingoreloaded.api.network.BingoClientManager;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.record.LeaderboardData;
+import io.github.steaf23.bingoreloaded.data.world.WorldResetter;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
 import io.github.steaf23.bingoreloaded.gameloop.phase.PregameLobby;
 import io.github.steaf23.bingoreloaded.lib.api.item.StackHandle;
@@ -14,6 +15,7 @@ import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataAccessor;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Set;
@@ -36,6 +38,10 @@ public interface BingoReloadedRuntime {
 	void registerActions(BingoConfigurationData config);
 
 	WorldHandle createBingoWorld(String worldName, Key generationOptions);
+
+	default @Nullable WorldResetter worldResetter() {
+		return null;
+	}
 
 	ServerSoftware getServerSoftware();
 

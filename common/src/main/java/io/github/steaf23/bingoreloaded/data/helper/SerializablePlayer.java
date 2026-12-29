@@ -70,7 +70,12 @@ public class SerializablePlayer
             return;
 
         player.teleportBlocking(location);
+        applyState(player);
+    }
 
+    public void applyState(PlayerHandle player) {
+        if (!playerId.equals(player.uniqueId()))
+            return;
         player.setHealth(health);
         player.setFoodLevel(hunger);
         player.setGamemode(gamemode);

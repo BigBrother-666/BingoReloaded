@@ -4,6 +4,7 @@ import io.github.steaf23.bingoreloaded.BingoReloaded;
 import io.github.steaf23.bingoreloaded.data.helper.SerializablePlayer;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataAccessor;
+import io.github.steaf23.bingoreloaded.lib.data.core.DataStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +42,34 @@ public class PlayerSerializationData
         data.saveChanges();
         playerData.apply(player);
         return playerData;
+    }
+
+    /** Read without consuming the snapshot until the player has safely left the old map. */
+    public @Nullable SerializablePlayer readForReturn(UUID playerId) {
+        DataStorage snapshot = data.getStorage(playerId.toString());
+        if (snapshot == null) {
+            return null;
+        }
+        SerializablePlayer player = snapshot.toSerializable(SerializablePlayer.class);
+        if (player == null || !playerId.equals(player.playerId)) {
+            throw new IllegalStateException("Invalid player snapshot for " + playerId);
+        }
+        player.spawnPoint = snapshot.getWorldPosition("spawn_point");
+        return player;
+    }
+
+    public void markDisconnected(UUID playerId, UUID worldId) {
+        DataStorage snapshot = data.getStorage(playerId.toString());
+        if (snapshot != null) {
+            snapshot.setUUID("disconnected_world", worldId);
+            data.setStorage(playerId.toString(), snapshot);
+            data.saveChanges();
+        }
+    }
+
+    public @Nullable UUID disconnectedWorld(UUID playerId) {
+        DataStorage snapshot = data.getStorage(playerId.toString());
+        return snapshot == null ? null : snapshot.getUUID("disconnected_world");
     }
 
     public void removePlayer(UUID playerId) {

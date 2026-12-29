@@ -9,6 +9,7 @@ import io.github.steaf23.bingoreloaded.data.helper.SerializablePlayer;
 import io.github.steaf23.bingoreloaded.data.record.LeaderboardData;
 import io.github.steaf23.bingoreloaded.data.world.WorldData;
 import io.github.steaf23.bingoreloaded.data.world.WorldGroup;
+import io.github.steaf23.bingoreloaded.data.world.WorldResetter;
 import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
@@ -47,7 +48,9 @@ public class GameManager {
 	private final BingoLobbyData lobbyData;
 	private final LeaderboardData leaderboard;
 
-	private Set<UUID> teleportingPlayers;
+	private final Set<UUID> teleportingPlayers;
+	private final @Nullable WorldResetter worldResetter;
+	private final ResetPlayerReturn playerReturn;
 
 	public GameManager(@NotNull BingoReloadedRuntime runtime, BingoConfigurationData config) {
 		this.runtime = runtime;
@@ -68,6 +71,12 @@ public class GameManager {
 		this.playerData = new PlayerSerializationData();
 
 		this.teleportingPlayers = new HashSet<>();
+		this.worldResetter = config.getOptionValue(BingoOptions.CONFIGURATION) == BingoOptions.PluginConfiguration.MULTIPLE
+				? runtime.worldResetter() : null;
+		if (worldResetter == null && config.getOptionValue(BingoOptions.RESET_WORLDS_AFTER_GAME)) {
+			ConsoleMessenger.warn("Ignoring resetWorldsAfterGame. World resets require MULTIPLE on a supported platform.");
+		}
+		this.playerReturn = new ResetPlayerReturn(this);
 
 		this.eventListener = new BingoEventListener(this,
 				config.getOptionValue(BingoOptions.DISABLE_ADVANCEMENTS),
@@ -75,6 +84,36 @@ public class GameManager {
 
 		if (config.getOptionValue(BingoOptions.CLEAR_DEFAULT_WORLDS)) {
 			this.worldData.clearWorlds();
+		}
+	}
+
+	private boolean resetEnabled() {
+		return worldResetter != null && config.getOptionValue(BingoOptions.RESET_WORLDS_AFTER_GAME);
+	}
+
+	@Nullable PostGameWorldReset planWorldReset(BingoSession session, WorldGroup worlds) {
+		if (!resetEnabled()) {
+			return null;
+		}
+		return new PostGameWorldReset(session, worlds, playerReturn, () -> {
+			for (BingoSession other : sessions.values()) {
+				if (other != session && (other.ownsWorldId(worlds.overworldId())
+						|| other.ownsWorldId(worlds.netherId()) || other.ownsWorldId(worlds.endId()))) {
+					throw new IllegalStateException("Another session shares a world with " + worlds.worldName());
+				}
+			}
+			return worldResetter.reset(worlds, () -> worldData.createWorldGroup(worlds.worldName()));
+		});
+	}
+
+	boolean teleportForReturn(PlayerHandle player, WorldPosition destination) {
+		if (!teleportingPlayers.add(player.uniqueId())) {
+			return false;
+		}
+		try {
+			return player.teleportBlocking(destination);
+		} finally {
+			teleportingPlayers.remove(player.uniqueId());
 		}
 	}
 
@@ -120,6 +159,10 @@ public class GameManager {
 			return false;
 		}
 
+		if (sessions.get(sessionName).isResettingWorlds()) {
+			ConsoleMessenger.log("World reset in progress", sessionName);
+			return false;
+		}
 		if (isSessionRunning(sessionName)) {
 			ConsoleMessenger.log("Could not start bingo because the game is already running on world '" + sessionName + "'!");
 			return false;
@@ -185,6 +228,10 @@ public class GameManager {
 	}
 
 	public boolean teleportPlayerToSession(PlayerHandle player, String sessionName) {
+		BingoSession session = sessions.get(sessionName);
+		if (session != null && session.isResettingWorlds()) {
+			return false;
+		}
 		WorldGroup bingoWorld = worldData.getWorldGroup(sessionName);
 		if (bingoWorld == null) {
 			return false;
@@ -239,6 +286,9 @@ public class GameManager {
 
 		BingoSession sourceSession = getSessionFromWorld(sourceWorld);
 		BingoSession targetSession = getSessionFromWorld(targetWorld);
+		if (targetSession != null && targetSession.isResettingWorlds() && sourceSession != targetSession) {
+			return EventResult.CONSUME;
+		}
 
 		DebugLogger.addLog("Source session: " + (sourceSession != null ? getNameOfSession(sourceSession) : "<NULL>"));
 		DebugLogger.addLog("Target session: " +  (targetSession != null ? getNameOfSession(targetSession) : "<NULL>"));
@@ -309,6 +359,9 @@ public class GameManager {
 	public EventResult<?> handlePlayerJoinsServer(final PlayerHandle player) {
 		BingoSession targetSession = getSessionFromWorld(player.world());
 
+		if (resetEnabled() && playerReturn.handleReconnect(player, targetSession)) {
+			return EventResult.IGNORE;
+		}
 		if (targetSession != null) {
 			targetSession.addPlayer(player);
 		}
@@ -320,6 +373,9 @@ public class GameManager {
 		BingoSession sourceSession = getSessionFromWorld(player.world());
 
 		if (sourceSession != null) {
+			if (resetEnabled()) {
+				playerData.markDisconnected(player.uniqueId(), player.world().uniqueId());
+			}
 			sourceSession.removePlayer(player);
 		}
 

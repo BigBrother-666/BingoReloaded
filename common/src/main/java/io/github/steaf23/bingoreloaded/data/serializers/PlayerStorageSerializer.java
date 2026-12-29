@@ -44,9 +44,9 @@ public class PlayerStorageSerializer implements DataStorageSerializer<Serializab
         player.xpLevel = storage.getInt("xp_level", 0);
         player.xpPoints = storage.getFloat("xp_points", 0.0f);
 		List<SerializableItem> items = storage.getSerializableList("inventory", SerializableItem.class);
-        player.inventory = deserializeInventory(items, items.size());
+        player.inventory = deserializeInventory(items);
 		List<SerializableItem> enderItems = storage.getSerializableList("ender_inventory", SerializableItem.class);
-        player.enderInventory = deserializeInventory(enderItems, enderItems.size());
+        player.enderInventory = deserializeInventory(enderItems);
         return player;
     }
 
@@ -64,7 +64,8 @@ public class PlayerStorageSerializer implements DataStorageSerializer<Serializab
         return inventory;
     }
 
-    private static StackHandle[] deserializeInventory(List<SerializableItem> items, int size) {
+    private static StackHandle[] deserializeInventory(List<SerializableItem> items) {
+        int size = items.stream().mapToInt(SerializableItem::slot).max().orElse(-1) + 1;
         StackHandle[] inventory = new StackHandle[size];
         for (SerializableItem stack : items) {
             inventory[stack.slot()] = stack.stack();

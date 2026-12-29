@@ -162,7 +162,7 @@ public class PlayerHandlePaper implements PlayerHandle {
 
 	@Override
 	public void setRespawnPoint(WorldPosition newSpawn, boolean force) {
-		player.setRespawnLocation(PaperApiHelper.locationFromWorldPos(newSpawn), force);
+		player.setRespawnLocation(newSpawn == null ? null : PaperApiHelper.locationFromWorldPos(newSpawn), force);
 	}
 
 	@Override

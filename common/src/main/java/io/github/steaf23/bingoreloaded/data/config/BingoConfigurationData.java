@@ -114,6 +114,7 @@ public class BingoConfigurationData
         // Configuration: MULTIPLE
         setOptionValueForce(BingoOptions.DEFAULT_WORLDS, name -> new ConfigurationOption.StringList(config.getList(name, TagDataType.STRING)));
         setOptionValueForce(BingoOptions.CLEAR_DEFAULT_WORLDS, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.RESET_WORLDS_AFTER_GAME, name -> config.getBoolean(name, false));
         setOptionValueForce(BingoOptions.CUSTOM_WORLD_GENERATION, name -> config.getString(name, "null"));
     }
 

@@ -15,6 +15,7 @@ import io.github.steaf23.bingoreloaded.item.BingoItems;
 import io.github.steaf23.bingoreloaded.item.GameItem;
 import io.github.steaf23.bingoreloaded.lib.api.BiomeType;
 import io.github.steaf23.bingoreloaded.lib.api.InteractAction;
+import io.github.steaf23.bingoreloaded.lib.api.PlatformResolver;
 import io.github.steaf23.bingoreloaded.lib.api.PlayerGamemode;
 import io.github.steaf23.bingoreloaded.lib.api.PotionEffectInstance;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
@@ -82,6 +83,7 @@ public class BingoGame implements GamePhase
     private GameTimer timer;
     private CountdownTimer startingTimer;
     private boolean gameStarted;
+    private boolean worldsRetired;
     private final ActionBarManager actionBarManager;
     //Used to override bed spawns if they get broken to reset spawn point to game spawn point.
     private final Map<UUID, WorldPosition> playerSpawnPoints;
@@ -250,7 +252,11 @@ public class BingoGame implements GamePhase
             platform.sendConsoleCommand(commandToSend);
         }
 
-        platform.runTask(BingoReloaded.ONE_SECOND, task -> startingTimer.start());
+        platform.runTask(BingoReloaded.ONE_SECOND, task -> {
+            if (!worldsRetired) {
+                startingTimer.start();
+            }
+        });
     }
 
     public boolean hasStarted() {
@@ -337,6 +343,7 @@ public class BingoGame implements GamePhase
         }
 
         onGameEndedCallback.accept(this, winningTeam);
+        worldsRetired = session.isResettingWorlds();
     }
 
     public void bingo(@NotNull BingoTeam team) {
@@ -409,6 +416,9 @@ public class BingoGame implements GamePhase
 
     //FIXME: don't use recursion to create tasks..
     private void startDeathMatchRecurse(int countdown) {
+        if (worldsRetired) {
+            return;
+        }
         if (countdown == 0) {
             deathMatchTask = TaskGenerator.generateDeathmatchTask(this);
 
@@ -465,6 +475,10 @@ public class BingoGame implements GamePhase
     }
 
     public static void removePlatform(WorldPosition platformLocation, int size) {
+        // The cleanup task can outlive a short round and its world.
+        if (PlatformResolver.get().getWorld(platformLocation.world().uniqueId()) == null) {
+            return;
+        }
         BlockHelper.buildPlatform(ItemType.AIR, platformLocation, size, size, true, ItemType.of("minecraft:white_stained_glass"));
     }
 

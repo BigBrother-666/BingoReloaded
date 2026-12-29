@@ -47,6 +47,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -64,7 +65,8 @@ public class BingoSession implements ForwardingAudience
     private final BingoItems items;
 
     // A bingo session controls 1 group of worlds
-    private final WorldGroup worlds;
+    private WorldGroup worlds;
+    private @Nullable PostGameWorldReset worldReset;
     private GamePhase phase;
 
     public BingoSession(GameManager gameManager, @NotNull WorldGroup worlds, BingoConfigurationData config) {
@@ -167,6 +169,28 @@ public class BingoSession implements ForwardingAudience
         lobbyPhase.playerCountTimerTogglePause();
     }
 
+    public boolean isResettingWorlds() {
+        return worldReset != null;
+    }
+
+    @Nullable PostGameWorldReset pendingReset() {
+        return worldReset;
+    }
+
+    public void finishPostGame() {
+        if (worldReset != null) {
+            worldReset.start();
+        } else {
+            prepareNextGame();
+        }
+    }
+
+    void finishWorldReset(WorldGroup replacement) {
+        worlds = replacement;
+        worldReset = null;
+        prepareNextGame();
+    }
+
     public void prepareNextGame() {
         teamManager.reset();
         tryRestorePlayerDataAfterGame();
@@ -201,7 +225,10 @@ public class BingoSession implements ForwardingAudience
     public void onGameEnded(BingoGame game, @Nullable BingoTeam winningTeam) {
 		int gameRestartTime = config.getOptionValue(BingoOptions.GAME_RESTART_TIME);
 
-		if (config.getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_AFTER_GAME)) {
+		worldReset = gameManager.planWorldReset(this, worlds);
+		if (worldReset != null) {
+			worldReset.scheduleLobbyReturn(gameRestartTime);
+		} else if (config.getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_AFTER_GAME)) {
 			BingoLobby lobby = gameManager.getLobbyData().getCreatedLobby();
 			if (lobby != null && lobby.spawnPosition() != null) {
 				double delaySeconds = config.getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_DELAY);
@@ -410,7 +437,11 @@ public class BingoSession implements ForwardingAudience
     }
 
     public boolean ownsWorld(@NotNull WorldHandle world) {
-        return worlds.hasWorld(world.uniqueId());
+        return ownsWorldId(world.uniqueId());
+    }
+
+    boolean ownsWorldId(UUID id) {
+        return worlds.hasWorld(id);
     }
 
     public BingoConfigurationData getPluginConfig() {

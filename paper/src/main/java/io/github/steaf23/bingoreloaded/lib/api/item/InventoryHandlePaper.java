@@ -62,6 +62,6 @@ public class InventoryHandlePaper implements InventoryHandle {
 
 	@Override
 	public void setContents(StackHandle[] contents) {
-		inventory.setContents(Arrays.stream(contents).map(s -> ((StackHandlePaper)s).handle()).toArray(ItemStack[]::new));
+		inventory.setContents(Arrays.stream(contents).map(s -> s == null ? null : ((StackHandlePaper)s).handle()).toArray(ItemStack[]::new));
 	}
 }
