@@ -7,14 +7,16 @@ version: 3.5.0
 lobby:
 # Scoreboard variables:
 # - {status}: displays status of current game (like waiting for players or how many players joined the game)
+# Voted fields show the current leader and vote count, or the configured setting if no votes were cast.
 # - {gamemode}: selected gamemode
+# - {card}: selected card name
 # - {card_size}: selected card size
 # - {kit}: selected kit
 # - {effects}: selected effects (multiline)
 # - {team_size}: selected maximum team size
 # - {duration}: selected duration (or ∞ if countdown mode is not enabled)
 # - {seed}: selected card seed.
-# - {goal}: currently set goal to win the game.
+# - {win_goal} or {goal}: effective line goal in Bingo, otherwise the mode's winning score.
 # - {expire_hotswap}: true or false depending on if hotswap tasks expire from the card.
 # - {separate_cards}: true or false depending on if separate cards will be generated per team.
 
@@ -24,11 +26,14 @@ lobby:
         - " "
         - "{status}"
         - " "
-        - "<bold>Gamemode:</bold> {gamemode} {card_size}"
-        - "<bold>Kit:</bold> {kit}"
-        - "<bold>Effects:</bold> {effects}"
-        - "<bold>Team Size:</bold> {team_size}"
-        - "<bold>Time:</bold> {duration}"
+        - "<bold><bingo_translate:'menu.options.mode'>:</bold> {gamemode}"
+        - "<bold><bingo_translate:'menu.options.cardsize'>:</bold> {card_size}"
+        - "<bold><bingo_translate:'game.lobby.sidebar_goal'>:</bold> {win_goal}"
+        - "<bold><bingo_translate:'menu.options.kit'>:</bold> {kit}"
+        - "<bold><bingo_translate:'menu.options.card'>:</bold> {card}"
+        - "<bold><bingo_translate:'menu.options.effects'>:</bold> {effects}"
+        - "<bold><bingo_translate:'game.lobby.sidebar_team_size'>:</bold> {team_size}"
+        - "<bold><bingo_translate:'game.lobby.sidebar_time'>:</bold> {duration}"
 
 game:
 # Scoreboard variables:

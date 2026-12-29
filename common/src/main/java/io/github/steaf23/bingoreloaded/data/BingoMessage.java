@@ -38,6 +38,7 @@ public enum BingoMessage
     CHANGED_LANGUAGE("changed"),
     COMMAND_USAGE("command.use"),
     NO_DEATHMATCH("command.bingo.no_deathmatch"),
+    TP_UNAVAILABLE("command.bingo.tp_unavailable"),
     DURATION("game.timer.duration"),
     TIME_LEFT("game.timer.time_left"),
     SETTINGS_UPDATED("game.lobby.settings_updated"),
@@ -52,6 +53,11 @@ public enum BingoMessage
     VOTE_BINGO_LINES_DESC("game.lobby.vote_bingolines_desc"),
     BINGO_LINES_CAPPED("game.start.lines_capped"),
     VOTE_COUNT("game.lobby.vote_count"),
+    SIDEBAR_VOTE("game.lobby.sidebar_vote"),
+    SIDEBAR_VOTES("game.lobby.sidebar_votes"),
+    SIDEBAR_GOAL("game.lobby.sidebar_goal"),
+    SIDEBAR_TEAM_SIZE("game.lobby.sidebar_team_size"),
+    SIDEBAR_TIME("game.lobby.sidebar_time"),
     VOTE_WON("game.lobby.vote_won"),
     NO_GRIEFING("game.lobby.no_griefing"),
     NO_PLAYERS("game.start.no_players"),
@@ -393,6 +399,10 @@ public enum BingoMessage
     private static List<String> convertConfigStringToMini(String message) {
         String[] messages = message.split("\\n");
         return Arrays.stream(messages).map(BingoMessage::convertConfigStringToSingleMini).toList();
+    }
+
+    public static Component parseSidebarText(String message) {
+        return ComponentUtils.MINI_BUILDER.deserialize(convertConfigStringToSingleMini(message), SUBSTITUTE_RESOLVER);
     }
 
     public static String convertConfigStringToSingleMini(String message) {

@@ -51,16 +51,16 @@ public class ScoreboardDisplay implements SharedDisplay {
 			if (bukkitPlayer == null) {
 				continue;
 			}
-			this.sidebar.clear();
-
 			PlayerHandle player = new PlayerHandlePaper(bukkitPlayer);
 			this.sidebar.setTitle(SidebarTemplater.title(template, player));
 
 			List<Component> lines = SidebarTemplater.sidebarComponents(template, player);
-			for (int i = 0; i < Math.min(15, lines.size()); i++) {
-				this.sidebar.setText(i, lines.get(i));
+			for (int i = 0; i < 15; i++) {
+				this.sidebar.setText(i, i < lines.size() ? lines.get(i) : null);
 			}
-			this.sidebar.applyToPlayer(bukkitPlayer);
+			if (!sidebar.isAppliedToPlayer(bukkitPlayer)) {
+				this.sidebar.applyToPlayer(bukkitPlayer);
+			}
 		}
 
 	}

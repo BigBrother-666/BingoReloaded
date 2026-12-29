@@ -8,12 +8,18 @@ branding:
 command:
   use: "使用方法: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "无法传送到该玩家。请在比赛中按 Tab 查看可传送的玩家。"
     no_deathmatch: "非游戏期间无法启动死亡竞赛！"
 game:
   timer:
     duration: "游戏时长: {0}" # 0: total game time duration
     time_left: "剩余时间: {0}" # 0: total game time left (for Countdown cards)
   lobby:
+    sidebar_vote: "({0}票)"
+    sidebar_votes: "({0}票)"
+    sidebar_goal: "胜利目标"
+    sidebar_team_size: "队伍人数"
+    sidebar_time: "游戏时间"
     settings_updated: "游戏设置已更新，请查看记分板！"
     wait_status: "等待玩家中..."
     player_status: "{0} 名玩家加入队伍" # 0: player count

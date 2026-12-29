@@ -4,5 +4,6 @@ public enum ActionResult {
 	SUCCESS,
 	INCORRECT_USE,
 	IGNORED,
+	ERROR_REPORTED,
 	NO_PERMISSION,
 }

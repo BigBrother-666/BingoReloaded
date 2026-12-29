@@ -7,12 +7,18 @@ branding:
 command:
   use: "Usage: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "Cannot teleport to that player. Press Tab during a game to see available players."
     no_deathmatch: "Cannot start a death match when there is no game active!" # DYNAMIC
 game:
   timer:
     duration: "Game duration: {0}" # 0: total game time duration
     time_left: "Time remaining: {0}" # 0: total game time left (for Countdown cards)
   lobby:
+    sidebar_vote: "({0} vote)"
+    sidebar_votes: "({0} votes)"
+    sidebar_goal: "Goal"
+    sidebar_team_size: "Team Size"
+    sidebar_time: "Time"
     settings_updated: "Game settings have been updated, check the information sidebar!" # DYNAMIC
     wait_status: "Waiting for players..." # DYNAMIC
     player_status: "{0} player(s) joined a team" # DYNAMIC 0: player count

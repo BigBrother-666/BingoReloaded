@@ -123,6 +123,15 @@ public class BingoAction extends ActionTree {
 		});
 
 
+		this.addSubAction(new TeleportAction(player -> {
+			BingoSession session = getSessionFromUser(player);
+			if (session == null || !session.isRunning()) {
+				return List.of();
+			}
+			return TeleportAction.targets(player, session.getPlayersInWorld(), session.teamManager.getParticipants());
+		}));
+
+
 		this.addSessionSubAction("back", List.of(), (args, session) -> {
 			if (!(getLastUser() instanceof PlayerHandle player)) {
 				return ActionResult.IGNORED;

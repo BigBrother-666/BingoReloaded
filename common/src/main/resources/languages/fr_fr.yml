@@ -8,12 +8,18 @@ branding:
 command:
   use: "Utilisation: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "Téléportation impossible vers ce joueur. Appuyez sur Tab en partie pour voir les joueurs disponibles."
     no_deathmatch: "Impossible de commencer une mort subite quand aucune partie n'est en cours!"
 game:
   timer:
     duration: "Durée de la partie: {0}" # 0: total game time
     time_left: "Temps restant: {0}" # 0: total game time
   lobby:
+    sidebar_vote: "({0} voix)"
+    sidebar_votes: "({0} voix)"
+    sidebar_goal: "Objectif"
+    sidebar_team_size: "Taille des équipes"
+    sidebar_time: "Temps"
     settings_updated: "Les paramètres du jeu ont été mis à jour, consultez le tableau des scores!"
     wait_status: "En attendant les joueurs..."
     player_status: "2 joueur(s) ont rejoint une équipe" # 0: player count

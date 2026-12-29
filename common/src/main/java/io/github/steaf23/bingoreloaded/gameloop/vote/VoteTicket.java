@@ -7,10 +7,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 
 // Each player can cast a single vote for all categories, To keep track of this a VoteTicket will be made for every player that votes on something
 public class VoteTicket
@@ -53,52 +55,49 @@ public class VoteTicket
     }
 
     public static VoteTicket getVoteResult(Collection<VoteTicket> tickets, List<String> allowedBingoLines) {
-        Map<VoteCategory<?>, Map<String, Integer>> maps = new HashMap<>();
-
-        for (VoteTicket ticket : tickets) {
-            for (VoteCategory<?> category : ticket.votes.keySet()) {
-                String vote = ticket.votes.get(category);
-                // A config reload may have removed an option since the player voted.
-                if (category == CATEGORY_BINGO_LINES && !allowedBingoLines.contains(vote)) {
-                    continue;
-                }
-                Map<String, Integer> categoryMap = maps.getOrDefault(category, new HashMap<>());
-                categoryMap.put(vote, categoryMap.getOrDefault(vote, 0) + 1);
-                maps.put(category, categoryMap);
-            }
-        }
-
-        VoteTicket outcome = new VoteTicket();
-        for (VoteCategory<?> category : maps.keySet()) {
-            outcome.addVote(category, getVoteWithHighestCount(maps.get(category)));
-        }
-
-        return outcome;
+        return tally(tickets, (category, value) -> category != CATEGORY_BINGO_LINES || allowedBingoLines.contains(value))
+                .result();
     }
 
-    /**
-     * @param values Map of options alongside how many times was voted for it
-     * @return The option from the map that contains the highest amount of votes, or a random one if there are multiple with the same highest vote count.
-     */
-    private static String getVoteWithHighestCount(Map<String, Integer> values) {
+    static Tally tally(Collection<VoteTicket> tickets, BiPredicate<VoteCategory<?>, String> allowed) {
+        Map<VoteCategory<?>, Map<String, Integer>> counts = new HashMap<>();
+        for (VoteTicket ticket : tickets) {
+            ticket.votes.forEach((category, value) -> {
+                if (allowed.test(category, value)) {
+                    counts.computeIfAbsent(category, ignored -> new HashMap<>()).merge(value, 1, Integer::sum);
+                }
+            });
+        }
+        return new Tally(counts);
+    }
 
-        // List of options sorted by amount of votes for that option, highest to lowest.
-        List<String> sortedCounts = new ArrayList<>(values.keySet().stream()
-                .sorted(Comparator.comparingInt(a -> -values.get(a)))
-                .toList());
-
-        int recordCount = values.get(sortedCounts.getFirst());
-        int currentCount;
-        for (int i = sortedCounts.size() - 1; i >= 0; i--) {
-            currentCount = values.get(sortedCounts.get(i));
-            if (recordCount == currentCount) {
-                // Since we are looping in reverse, we can break when we run into the same count as the record, all remaining options will have the record amount.
-                break;
-            }
-            sortedCounts.remove(i);
+    public record Tally(Map<VoteCategory<?>, Map<String, Integer>> counts) {
+        public int count(VoteCategory<?> category, String value) {
+            return counts.getOrDefault(category, Map.of()).getOrDefault(value, 0);
         }
 
-        return sortedCounts.get((int)(Math.random() * sortedCounts.size()));
+        public VoteTicket result() {
+            return select(null);
+        }
+
+        // A preview keeps its leader on ties. Only the actual game start draws randomly.
+        VoteTicket select(@Nullable VoteTicket previous) {
+            VoteTicket outcome = new VoteTicket();
+            counts.forEach((category, options) -> {
+                int highest = Collections.max(options.values());
+                List<String> leaders = options.keySet().stream()
+                        .filter(value -> options.get(value) == highest).sorted().toList();
+                String choice;
+                if (previous == null) {
+                    choice = leaders.get(ThreadLocalRandom.current().nextInt(leaders.size()));
+                } else {
+                    String current = previous.getVote(category);
+                    choice = current != null && leaders.contains(current) ? current : leaders.getFirst();
+                }
+                outcome.addVote(category, choice);
+            });
+            return outcome;
+        }
     }
 }
 

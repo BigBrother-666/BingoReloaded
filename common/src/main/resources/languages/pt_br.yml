@@ -8,12 +8,18 @@ branding:
 command:
   use: "Use: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "Não foi possível se teleportar até esse jogador. Pressione Tab durante a partida para ver os jogadores disponíveis."
     no_deathmatch: "Não é possível iniciar a Morte Súbita quando não há um jogo ativo!"
 game:
   timer:
     duration: "Duração do jogo: {0}" # 0: total game time duration
     time_left: "Tempo restante: {0}" # 0: total game time left (for Countdown cards)
   lobby:
+    sidebar_vote: "({0} voto)"
+    sidebar_votes: "({0} votos)"
+    sidebar_goal: "Objetivo"
+    sidebar_team_size: "Tamanho da equipe"
+    sidebar_time: "Tempo"
     settings_updated: "Configurações do jogo atualizadas, verifique o scoreboard!"
     wait_status: "Esperando por jogadores..."
     player_status: "{0} jogador(es) entraram em um time" # 0: player count

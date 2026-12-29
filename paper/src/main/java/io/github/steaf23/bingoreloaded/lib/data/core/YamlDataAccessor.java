@@ -34,6 +34,13 @@ public class YamlDataAccessor extends YamlDataStorage implements DataAccessor
         // Only update leaf nodes, otherwise new child settings will not get copied.
         List<String> userKeys = userConfig.getKeys(true).stream().filter(key -> !userConfig.isConfigurationSection(key)).toList();
         for (String key : userKeys) {
+            // Lists normally replace the bundled defaults. Upgrade only the untouched pre-voting layout.
+            if (location.equals("scoreboards") && key.equals("lobby.sidebar") && userConfig.getStringList(key).equals(List.of(
+                    " ", "{status}", " ", "<bold>Gamemode:</bold> {gamemode} {card_size}",
+                    "<bold>Kit:</bold> {kit}", "<bold>Effects:</bold> {effects}",
+                    "<bold>Team Size:</bold> {team_size}", "<bold>Time:</bold> {duration}"))) {
+                continue;
+            }
             if (defaultConfig.contains(key)) {
                 defaultConfig.set(key, userConfig.get(key));
             }

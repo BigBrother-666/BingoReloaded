@@ -8,12 +8,18 @@ branding:
 command:
   use: "Использование: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "Невозможно телепортироваться к этому игроку. Нажмите Tab во время игры, чтобы увидеть доступных игроков."
     no_deathmatch: "Невозможно начать внезапную смерть, пока нет уже начатой игры!" # DYNAMIC
 game:
   timer:
     duration: "Длительность игры: {0}" # 0: total game time duration
     time_left: "Осталось времени: {0}" # 0: total game time left (for Countdown cards)
   lobby:
+    sidebar_vote: "(голосов: {0})"
+    sidebar_votes: "(голосов: {0})"
+    sidebar_goal: "Цель"
+    sidebar_team_size: "Размер команды"
+    sidebar_time: "Время"
     settings_updated: "Настройки игры были обновлены, ознакомьтесь с информацией на боковой панели!" # DYNAMIC
     wait_status: "Ожидаем игроков..." # DYNAMIC
     player_status: "Игроков вступило в команду: {0}" # DYNAMIC 0: player count

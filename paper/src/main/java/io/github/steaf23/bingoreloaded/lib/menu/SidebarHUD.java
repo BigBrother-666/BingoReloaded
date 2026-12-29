@@ -14,6 +14,7 @@ import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ public class SidebarHUD {
 	private final Set<UUID> subscribers;
 	private final Scoreboard board;
 	private final Objective sidebar;
+	private final Component[] lines = new Component[15];
 
 	public SidebarHUD(Component initialTitle) {
 		this.board = Bukkit.getScoreboardManager().getNewScoreboard();
@@ -32,7 +34,6 @@ public class SidebarHUD {
 		for (int i = 0; i < 15; i++) {
 			Team team = board.registerNewTeam("LINE_" + i);
 			team.addEntry(getEntry(i));
-			setText(i, null);
 		}
 	}
 
@@ -53,7 +54,7 @@ public class SidebarHUD {
 	}
 
 	public void setTitle(Component title) {
-		sidebar.displayName(title);
+		if (!title.equals(sidebar.displayName())) sidebar.displayName(title);
 	}
 
 	public void setText(int lineNumber, @Nullable Component text) {
@@ -63,6 +64,8 @@ public class SidebarHUD {
 			return;
 		}
 
+		if (Objects.equals(lines[lineNumber], text)) return;
+		lines[lineNumber] = text;
 		Team team = board.getTeam("LINE_" + lineNumber);
 		team.prefix(text);
 		if (text == null)
@@ -72,7 +75,7 @@ public class SidebarHUD {
 	}
 
 	public boolean isAppliedToPlayer(Player player) {
-		return subscribers.contains(player.getUniqueId());
+		return subscribers.contains(player.getUniqueId()) && player.getScoreboard() == board;
 	}
 
 	public void removeAll() {

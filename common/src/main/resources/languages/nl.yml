@@ -8,12 +8,18 @@ branding:
 command:
   use: "Gebruik: {0}" # 0: cmd usage
   bingo:
+    tp_unavailable: "Je kunt niet naar die speler teleporteren. Druk tijdens een spel op Tab om de beschikbare spelers te zien."
     no_deathmatch: "Er kan geen deathmatch gestart worden als er geen bingo spel loopt!"
 game:
   timer:
     duration: "Speelduur: {0}"
     time_left: "Resterende tijd: {0}"
   lobby:
+    sidebar_vote: "({0} stem)"
+    sidebar_votes: "({0} stemmen)"
+    sidebar_goal: "Doel"
+    sidebar_team_size: "Teamgrootte"
+    sidebar_time: "Tijd"
     settings_updated: "De instellingen zijn aangepast, zie de informatie balk"
     wait_status: "Wachten op meer spelers..."
     player_status: "{0} speler(s) aanwezig" # 0: player count

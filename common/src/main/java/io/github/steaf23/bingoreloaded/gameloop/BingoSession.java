@@ -132,9 +132,7 @@ public class BingoSession implements ForwardingAudience
             return false;
         }
 
-        VoteTicket votes = config.getOptionValue(BingoOptions.USE_VOTE_SYSTEM)
-                ? VoteTicket.getVoteResult(lobby.getAllVotes(), config.getOptionValue(BingoOptions.VOTE_LIST).bingoLines())
-                : new VoteTicket();
+        VoteTicket votes = lobby.getVoteResult();
         BingoSettingsBuilder gameSettings = votes.isEmpty() ? settingsBuilder : settingsBuilder.applyVoteResult(votes);
         BingoSettings settings = gameSettings.view();
 
@@ -357,6 +355,10 @@ public class BingoSession implements ForwardingAudience
     }
 
     public void onPlayerLeftSessionWorld(PlayerHandle player) {
+        // The countdown can finish before the scheduled team cleanup runs.
+        if (phase instanceof PregameLobby lobby) {
+            lobby.removeVotes(player.uniqueId());
+        }
         // Clear player's teams before anything else.
         // This is because they might join another bingo as a result of leaving this one, so we have to remove the player's team display at this moment
         teamDisplay.clearTeamsForPlayer(player);

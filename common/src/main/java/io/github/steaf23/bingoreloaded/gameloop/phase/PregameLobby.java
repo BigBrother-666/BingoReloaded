@@ -6,12 +6,13 @@ import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
+import io.github.steaf23.bingoreloaded.gameloop.vote.LobbyVotes;
 import io.github.steaf23.bingoreloaded.gameloop.vote.VoteCategory;
 import io.github.steaf23.bingoreloaded.gameloop.vote.VoteTicket;
-import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.InteractAction;
 import io.github.steaf23.bingoreloaded.lib.api.item.StackHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
+import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.menu.BingoSettingsInfoMenu;
@@ -23,20 +24,16 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 public class PregameLobby implements GamePhase
 {
     private final BingoSession session;
-    private final Map<UUID, VoteTicket> votes;
+    private final LobbyVotes votes;
     private final BingoConfigurationData config;
     private CountdownTimer playerCountTimer;
-	private final BingoReloadedRuntime runtime;
+    private final SharedDisplay display;
 
 	private final BingoSettingsInfoMenu infoMenu;
 
@@ -45,8 +42,8 @@ public class PregameLobby implements GamePhase
 
     public PregameLobby(BingoSession session, BingoConfigurationData config) {
         this.session = session;
-		this.runtime = session.getGameManager().getRuntime();
-		this.votes = new HashMap<>();
+        this.display = session.getGameManager().getRuntime().settingsDisplay(session);
+        this.votes = new LobbyVotes(config);
         this.config = config;
         this.playerCountTimer = createTimer();
 
@@ -60,6 +57,7 @@ public class PregameLobby implements GamePhase
     }
 
     public void refreshConfiguration() {
+        refreshPreview();
         int minimum = config.getOptionValue(BingoOptions.MINIMUM_PLAYER_COUNT);
         if (playerCountTimer.isRunning()) {
             if (minimum > 0 && session.teamManager.getParticipantCount() >= minimum) {
@@ -74,6 +72,7 @@ public class PregameLobby implements GamePhase
 
     private void updateCounterVisual(long time) {
         infoMenu.setStatus(BingoMessage.STARTING_STATUS.asPhrase(Component.text(String.valueOf(time))));
+        display.update(infoMenu);
         if (time == 10) {
             BingoMessage.STARTING_STATUS.sendToAudience(session, Component.text(time).color(NamedTextColor.GOLD));
         } else if (time <= 5) {
@@ -103,9 +102,7 @@ public class PregameLobby implements GamePhase
     }
 
     public void voteBingoLines(String lines, PlayerHandle player) {
-        if (config.getOptionValue(BingoOptions.VOTE_LIST).bingoLines().contains(lines)) {
-            registerVote(VoteTicket.CATEGORY_BINGO_LINES, lines, player);
-        }
+        registerVote(VoteTicket.CATEGORY_BINGO_LINES, lines, player);
     }
 
     public void registerVote(VoteCategory<?> category, @NotNull String value, PlayerHandle player) {
@@ -114,28 +111,30 @@ public class PregameLobby implements GamePhase
             return;
         }
 
-        VoteTicket ticket = votes.getOrDefault(player.uniqueId(), new VoteTicket());
-        if (value.equals(ticket.getVote(category))) {
-            // player already voted for this
+        if (!votes.cast(player.uniqueId(), category, value)) {
             return;
         }
 
-        if (!ticket.addVote(category, value)) {
-            ConsoleMessenger.error("Player cannot vote for " + category + " " + value);
-            return;
-        }
-        votes.put(player.uniqueId(), ticket);
-
-        int count = 0;
-        for (VoteTicket t : votes.values()) {
-            if (value.equals(t.getVote(category))) {
-                count++;
-            }
-        }
+        int count = refreshPreview().tally().count(category, value);
         BingoMessage.VOTE_COUNT.sendToAudience(session,
                 Component.text(count).color(NamedTextColor.GOLD),
                 category.asComponent(),
                 category.getValueComponent(value));
+    }
+
+    public void removeVotes(UUID player) {
+        if (votes.remove(player)) {
+            refreshPreview();
+        }
+    }
+
+    private LobbyVotes.Preview refreshPreview() {
+        var preview = votes.preview();
+        var builder = session.settingsBuilder;
+        var settings = preview.leaders().isEmpty() ? builder.view() : builder.applyVoteResult(preview.leaders()).view();
+        infoMenu.updateSettings(settings, config, preview);
+        display.update(infoMenu);
+        return preview;
     }
 
     private void giveVoteItem(PlayerHandle player) {
@@ -151,7 +150,7 @@ public class PregameLobby implements GamePhase
     }
 
     private void initializePlayer(PlayerHandle player) {
-        runtime.settingsDisplay().addPlayer(player);
+        display.addPlayer(player);
         player.clearInventory();
 
         if (config.getOptionValue(BingoOptions.USE_VOTE_SYSTEM) &&
@@ -171,7 +170,7 @@ public class PregameLobby implements GamePhase
         playerCountTimerPaused = true;
         playerCountTimer.stop();
         infoMenu.setStatus(BingoMessage.WAIT_STATUS.asPhrase());
-		runtime.settingsDisplay().update(infoMenu);
+        display.update(infoMenu);
     }
 
     public void resumePlayerCountTimer() {
@@ -183,7 +182,7 @@ public class PregameLobby implements GamePhase
         } else {
             infoMenu.setStatus(BingoMessage.PLAYER_STATUS.asPhrase(Component.text(playerCount)));
         }
-		runtime.settingsDisplay().update(infoMenu);
+        display.update(infoMenu);
 
         startPlayerCountTimerIfMinCountReached();
     }
@@ -230,13 +229,12 @@ public class PregameLobby implements GamePhase
     public void setup() {
         int playerCount = session.teamManager.getParticipantCount();
 
-        infoMenu.updateSettings(session.settingsBuilder.view(), config);
         if (playerCount == 0) {
             infoMenu.setStatus(BingoMessage.WAIT_STATUS.asPhrase());
         } else {
             infoMenu.setStatus(BingoMessage.PLAYER_STATUS.asPhrase(Component.text(playerCount)));
         }
-		runtime.settingsDisplay().update(infoMenu);
+        refreshPreview();
 
         session.getGameManager().getPlatform().runTask(10L, (t) -> {
             if (gameStarted) {
@@ -257,7 +255,7 @@ public class PregameLobby implements GamePhase
     @Override
     public void end() {
         playerCountTimer.stop();
-        runtime.settingsDisplay().clearPlayers();
+        display.clearPlayers();
     }
 
     @Override
@@ -267,14 +265,13 @@ public class PregameLobby implements GamePhase
 
     @Override
     public void handlePlayerLeftSessionWorld(PlayerHandle player) {
-		runtime.settingsDisplay().removePlayer(player);
+        display.removePlayer(player);
         session.teamManager.removeMemberFromTeam(session.teamManager.getPlayerAsParticipant(player));
     }
 
     @Override
     public void handleSettingsUpdated(BingoSettings newSettings) {
-        infoMenu.updateSettings(newSettings, config);
-		runtime.settingsDisplay().update(infoMenu);
+        refreshPreview();
     }
 
     @Override
@@ -303,7 +300,7 @@ public class PregameLobby implements GamePhase
     @Override
     public void handleParticipantJoinedTeam(final BingoEvents.TeamParticipantEvent event) {
         infoMenu.setStatus(BingoMessage.PLAYER_STATUS.asPhrase(Component.text(session.teamManager.getParticipantCount())));
-		runtime.settingsDisplay().update(infoMenu);
+        display.update(infoMenu);
 
         if (playerCountTimer.isRunning() && playerCountTimer.getTime() > 10) {
             event.participant().sessionPlayer().ifPresent(p -> {
@@ -324,7 +321,7 @@ public class PregameLobby implements GamePhase
         } else {
             infoMenu.setStatus(BingoMessage.PLAYER_STATUS.asPhrase(Component.text("" + playerCount)));
         }
-		runtime.settingsDisplay().update(infoMenu);
+        display.update(infoMenu);
 
         // Schedule check in the future since a player can switch teams where they will briefly leave the team
         // and lower the participant count to possibly stop the timer.
@@ -345,10 +342,10 @@ public class PregameLobby implements GamePhase
     }
 
     public Collection<VoteTicket> getAllVotes() {
-        List<VoteTicket> result = new ArrayList<>();
-        for (UUID playerId : votes.keySet()) {
-            result.add(votes.get(playerId));
-        }
-        return result;
+        return votes.tickets();
+    }
+
+    public VoteTicket getVoteResult() {
+        return votes.result();
     }
 }

@@ -60,5 +60,9 @@ public interface BingoReloadedRuntime {
 	SharedDisplay gameDisplay();
 	SharedDisplay settingsDisplay();
 
+	default SharedDisplay settingsDisplay(BingoSession session) {
+		return settingsDisplay();
+	}
+
 	BingoClientManager getClientManager();
 }

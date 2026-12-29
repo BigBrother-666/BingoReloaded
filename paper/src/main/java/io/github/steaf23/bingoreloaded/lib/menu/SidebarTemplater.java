@@ -3,7 +3,6 @@ package io.github.steaf23.bingoreloaded.lib.menu;
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.ScoreboardData;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
-import io.github.steaf23.bingoreloaded.lib.util.ComponentUtils;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;
@@ -45,7 +44,6 @@ public class SidebarTemplater
                 String[] lineParts = line.split(Pattern.quote(match), 2);
                 // cut out the left side of the line, up to the match from the original line, and continue matching...
                 String beforeMatch = lineParts[0];
-                String before = BingoMessage.convertConfigStringToSingleMini(beforeMatch);
                 Component componentToAdd;
                 if (appendToLastComponent) {
                     // Here a single line has multiple arguments, we want to try to keep them on the same line when the argument permits.
@@ -53,7 +51,7 @@ public class SidebarTemplater
                 } else {
                     componentToAdd = Component.empty();
                 }
-                componentToAdd = componentToAdd.append(ComponentUtils.MINI_BUILDER.deserialize(before));
+                componentToAdd = componentToAdd.append(BingoMessage.parseSidebarText(beforeMatch));
 
                 appendToLastComponent = true;
                 Component[] argument = template.arguments().getOrDefault(key, new Component[]{});
@@ -83,7 +81,7 @@ public class SidebarTemplater
             }
 
             // finish the end of the line
-            Component rightSide = ComponentUtils.MINI_BUILDER.deserialize(line);
+            Component rightSide = BingoMessage.parseSidebarText(line);
             if (appendToLastComponent) {
                 components.set(components.size() - 1, components.getLast().append(rightSide));
             } else {

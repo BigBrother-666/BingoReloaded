@@ -62,6 +62,9 @@ public class CommandTemplate implements TabExecutor
                 commandSender.sendMessage(Component.text("There was an issue running this command.").color(NamedTextColor.RED));
                 return false;
             }
+            case ERROR_REPORTED -> {
+                return false;
+            }
             default -> {
                 return true;
             }

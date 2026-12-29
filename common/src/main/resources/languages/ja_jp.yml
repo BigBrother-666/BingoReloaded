@@ -8,12 +8,18 @@ branding:
 command:
   use: "使用方法: {0}"
   bingo:
+    tp_unavailable: "そのプレイヤーにはテレポートできません。試合中に Tab キーを押すと、テレポートできるプレイヤーが表示されます。"
     no_deathmatch: "ゲーム中ではないため、デスマッチを開始できません！"
 game:
   timer:
     duration: "ゲーム時間: {0}"
     time_left: "残り時間: {0}"
   lobby:
+    sidebar_vote: "({0}票)"
+    sidebar_votes: "({0}票)"
+    sidebar_goal: "勝利条件"
+    sidebar_team_size: "チーム人数"
+    sidebar_time: "制限時間"
     settings_updated: "ゲーム設定が更新されました。スコアボードを確認してください！"
     wait_status: "プレイヤーを待っています..."
     player_status: "{0}人のプレイヤーがチームに参加しました"
