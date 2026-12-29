@@ -19,6 +19,7 @@ public class VoteTicket
     public static final VoteCategory<PlayerKit> CATEGORY_KIT = new KitCategory();
     public static final VoteCategory<String> CATEGORY_CARD = new CardCategory();
     public static final VoteCategory<CardSize> CATEGORY_CARDSIZE = new CardSizeCategory();
+    public static final VoteCategory<Integer> CATEGORY_BINGO_LINES = new BingoLinesCategory();
 
     private final Map<VoteCategory<?>, String> votes = new HashMap<>();
 
@@ -51,13 +52,17 @@ public class VoteTicket
         return String.join(", ", result);
     }
 
-    public static VoteTicket getVoteResult(Collection<VoteTicket> tickets) {
+    public static VoteTicket getVoteResult(Collection<VoteTicket> tickets, List<String> allowedBingoLines) {
         Map<VoteCategory<?>, Map<String, Integer>> maps = new HashMap<>();
 
         for (VoteTicket ticket : tickets) {
             for (VoteCategory<?> category : ticket.votes.keySet()) {
-                Map<String, Integer> categoryMap = maps.getOrDefault(category, new HashMap<>());
                 String vote = ticket.votes.get(category);
+                // A config reload may have removed an option since the player voted.
+                if (category == CATEGORY_BINGO_LINES && !allowedBingoLines.contains(vote)) {
+                    continue;
+                }
+                Map<String, Integer> categoryMap = maps.getOrDefault(category, new HashMap<>());
                 categoryMap.put(vote, categoryMap.getOrDefault(vote, 0) + 1);
                 maps.put(category, categoryMap);
             }

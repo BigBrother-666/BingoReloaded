@@ -22,6 +22,8 @@ game:
     vote_gamemode: "投票选择游戏模式"
     vote_card: "投票选择卡片"
     vote_cardsize: "投票选择卡片大小"
+    vote_bingolines: "投票选择胜利连线数"
+    vote_bingolines_desc: "完成 {0} 即可获胜。\n横线、竖线和两条对角线均有效。\n<yellow>仅限普通 Bingo，点击投票。</yellow>"
     vote_count: "{0} 名玩家选择 {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} 获得了最高票数！" # 0: vote category, 1: vote item
     no_griefing: "<red>游戏开始前无法放置或破坏方块！"
@@ -31,8 +33,9 @@ game:
     give_cards: "已向所有参与玩家发放初始套件和卡片！"
     no_card: "无法使用不存在卡片 '{0}' 开始游戏！" # 0: card_name
     chosen_settings: "BINGO 游戏启动中！ <gold>将光标移至 这里</gold> 来查看所有设置。"
+    lines_capped: "{0} 卡片的胜利目标已限制为 {1}。"
   end:
-    line_finish: "{0} 第 {1} 个完成连线！（{1}/{2}）"
+    line_finish: "{0} 第 {1} 个达成 {3} 的目标！（{1}/{2}）"
     line_winners: "比赛结束！获胜队伍为 {0}。"
     bingo: "恭喜队伍 {0} 赢得了本次 BINGO 游戏的胜利！" # 0: winning team
   postgame:
@@ -88,8 +91,9 @@ menu:
   card:
     title: "卡片查看器"
     info_regular:
-      name: "Regular Bingo 卡片"
-      desc: "首个完成某一条线上所有任务的队伍获胜。 \n任务线可以垂直，水平或者对角。"
+      name: "普通 Bingo 卡片"
+      desc: "完成指定数量的连线即可获胜。\n横线、竖线和两条对角线均有效。"
+      goal: "完成 {0} 即可获胜。"
     info_lockout:
       name: "Lockout Bingo 卡片"
       desc: "完成更多任务以取得胜利。 \n当一个任务被完成后， \n其他队伍将无法再完成该任务。"
@@ -119,10 +123,13 @@ menu:
     card: "卡片"
     mode: "游戏模式"
     cardsize: "卡片大小"
+    bingolines: "胜利连线数"
+    one_line: "{0} 条连线"
+    lines: "{0} 条连线"
     effects: "玩家效果"
     vote: "投票选择设置"
     modes:
-      regular: "Regular"
+      bingo: "普通 Bingo"
       lockout: "Lockout"
       complete: "Complete-X"
       hotswap: "Hot-Swap"

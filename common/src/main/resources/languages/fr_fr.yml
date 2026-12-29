@@ -22,6 +22,8 @@ game:
     vote_gamemode: "Votez pour un mode de jeu"
     vote_card: "Votez pour une carte"
     vote_cardsize: "Vote sur la taille de la carte"
+    vote_bingolines: "Voter pour le nombre de lignes"
+    vote_bingolines_desc: "Complétez {0} pour gagner.\nLes rangées, les colonnes et les deux diagonales comptent.\n<yellow>Bingo classique uniquement. Cliquez pour voter.</yellow>"
     vote_count: "{0} joueurs ont voté pour {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} a reçu le plus de votes!" # 0: vote category, 1: vote item
     no_griefing: "<red>Griefing interdit"
@@ -31,8 +33,9 @@ game:
     give_cards: "Tous les participants reçoivent un kit de démarrage et une grille de Bingo!"
     no_card: "Impossible de démarrer la partie en utilisant la grille '{0}' car elle n'existe pas!" # 0: card_name
     chosen_settings: "Démarrage du jeu de bingo! <gold>Déplacez votre curseur ici</gold> pour voir tous les paramètres."
+    lines_capped: "Pour une carte {0}, l’objectif est limité à {1}."
   end:
-    line_finish: "L’équipe {0} a complété une ligne et termine à la place n° {1} ! ({1}/{2})"
+    line_finish: "L’équipe {0} atteint l’objectif de {3} à la place n° {1} ! ({1}/{2})"
     line_winners: "Partie terminée ! Équipes gagnantes : {0}"
     bingo: "Félicitations! L'équipe {0} a remporté la partie de Bingo!" # 0: winning team
   postgame:
@@ -89,7 +92,8 @@ menu:
     title: "Grille"
     info_regular:
       name: "Carte de Bingo Classique"
-      desc: "La première équipe à terminer une ligne gagne. \nLes lignes peuvent se faire horizontalement, verticalement \nou en diagonale."
+      desc: "Complétez le nombre de lignes requis pour gagner.\nLes rangées, les colonnes et les deux diagonales comptent."
+      goal: "Complétez {0} pour gagner."
     info_lockout:
       name: "Carte de Bingo Lockout"
       desc: "Complétez le plus d'éléments possible pour gagner. \nQuand un élément est complété \nil ne peut plus être complété par une autre équipe."
@@ -119,10 +123,13 @@ menu:
     card: "Carte"
     mode: "Mode de jeu"
     cardsize: "Taille de la carte"
+    bingolines: "Lignes pour gagner"
+    one_line: "{0} ligne"
+    lines: "{0} lignes"
     effects: "Effets"
     vote: "Vote"
     modes:
-      regular: "Classique"
+      bingo: "Classique"
       lockout: "Lockout"
       complete: "Toutes-Complétées-X"
       hotswap: "Hot-Swap"

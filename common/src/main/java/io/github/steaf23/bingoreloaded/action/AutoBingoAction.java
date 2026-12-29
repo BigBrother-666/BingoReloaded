@@ -162,9 +162,9 @@ public class AutoBingoAction extends DeferredAction {
 				return ActionResult.INCORRECT_USE;
 			}
 			return setGamemode(settings, args[0], Arrays.copyOfRange(args, 1, args.length));
-		}).addUsage("<regular | lockout | complete | hotswap | blitz> [3 | 5]")
+		}).addUsage("<bingo | lockout | complete | hotswap | blitz> [3 | 5]")
 				.addTabCompletion(args -> switch (args.length) {
-					case 2 -> List.of("regular", "lockout", "complete", "hotswap", "blitz");
+					case 2 -> List.of("bingo", "lockout", "complete", "hotswap", "blitz");
 					case 3 -> List.of("3", "5");
 					default -> List.of();
 				}));
@@ -267,13 +267,14 @@ public class AutoBingoAction extends DeferredAction {
 			if (args.length <= 2) {
 				return null;
 			} else if (args.length == 3) {
-				return List.of("kits", "gamemodes", "cards", "cardsizes");
+				return List.of("kits", "gamemodes", "cards", "cardsizes", "bingolines");
 			} else if (args.length == 4) {
 				return switch (args[2]) {
 					case "kits" -> voteList.kits();
 					case "gamemodes" -> voteList.gamemodes();
 					case "cards" -> voteList.cards();
 					case "cardsizes" -> voteList.cardSizes();
+					case "bingolines" -> voteList.bingoLines();
 					default -> List.of();
 				};
 			}
@@ -769,6 +770,10 @@ public class AutoBingoAction extends DeferredAction {
 			return ActionResult.IGNORED;
 		}
 
+		if (!manager.getGameConfig().getOptionValue(BingoOptions.USE_VOTE_SYSTEM)) {
+			sendFailed("Voting is disabled.", sessionName);
+			return ActionResult.IGNORED;
+		}
 		BingoConfigurationData.VoteList voteList = manager.getGameConfig().getOptionValue(BingoOptions.VOTE_LIST);
 
 		switch (category) {
@@ -804,6 +809,13 @@ public class AutoBingoAction extends DeferredAction {
 					return ActionResult.INCORRECT_USE;
 				}
 				lobby.voteCardsize(voteFor, player);
+			}
+			case "bingolines" -> {
+				if (!voteList.bingoLines().contains(voteFor)) {
+					sendFailed("Cannot vote for " + voteFor + " lines, count does not appear in vote list.", sessionName);
+					return ActionResult.INCORRECT_USE;
+				}
+				lobby.voteBingoLines(voteFor, player);
 			}
 			default -> {
 				sendFailed("Cannot vote for '" + category + "', category does not exist in the vote list!", sessionName);

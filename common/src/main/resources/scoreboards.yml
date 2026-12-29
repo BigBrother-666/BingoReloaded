@@ -33,7 +33,7 @@ lobby:
 game:
 # Scoreboard variables:
 # - {team_info}: displays currently playing teams and optionally team members if enough space is left (multiline)
-# - {win_goal}: amount of points required to win, set to "-----" for regular bingo.
+# - {win_goal}: winning line count for Bingo or score goal for other modes.
 
     title: "<underlined><italic><bingo_translate:'menu.completed'>"
     sidebar:

@@ -2,7 +2,6 @@ package io.github.steaf23.bingoreloaded.cards;
 
 
 import io.github.steaf23.bingoreloaded.api.CardMenu;
-import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
@@ -34,8 +33,6 @@ public abstract class TaskCard
         this.tasks = new ArrayList<>();
         this.menu = menu;
         this.progressTracker = progressTracker;
-        menu.setInfo(BingoMessage.INFO_REGULAR_NAME.asPhrase(),
-                BingoMessage.INFO_REGULAR_DESC.asMultiline());
     }
 
     public abstract BingoGamemode getMode();

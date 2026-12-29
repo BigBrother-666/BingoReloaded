@@ -31,12 +31,12 @@ public class BingoGamemodes {
 			EnumSet.of(GamemodeFeature.UNIQUE_CARD)) {
 		@Override
 		public TaskCard createTaskCard(CardMenu menu, BingoGame game) {
-			return new BingoTaskCard(menu, game.getSettings().size(), game.getProgressTracker());
+			return new BingoTaskCard(menu, game.getSettings().size(), game.getSettings().bingoLinesToWin(), game.getProgressTracker());
 		}
 
 		@Override
 		public Component winScoreText(BingoSettings settings) {
-			return Component.text("-----");
+			return BingoMessage.bingoLines(settings.bingoLinesToWin());
 		}
 
 		@Override

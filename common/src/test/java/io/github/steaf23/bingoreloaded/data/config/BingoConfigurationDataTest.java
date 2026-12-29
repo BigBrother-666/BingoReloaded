@@ -1,8 +1,10 @@
 package io.github.steaf23.bingoreloaded.data.config;
 
 import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataAccessor;
+import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataType;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,6 +12,28 @@ import static org.junit.jupiter.api.Assertions.*;
 class BingoConfigurationDataTest {
     private final TestConfig source = new TestConfig();
     private final BingoConfigurationData config = new BingoConfigurationData(source);
+
+    @Test
+    void readsLineGoalAndFiltersVoteChoicesIndependently() {
+        var goal = BingoOptions.BINGO_LINES_TO_WIN;
+        assertEquals(1, config.getOptionValue(goal));
+        assertTrue(config.getOptionValue(BingoOptions.VOTE_LIST).isEmpty());
+        source.setInt("bingoLinesToWin", 3);
+        source.setList("voteList.bingolines", TagDataType.STRING, List.of("3", "2", "3", "0", "13", "-1", "x", "12"));
+        config.reload();
+        assertEquals(3, config.getOptionValue(goal));
+        var votes = config.getOptionValue(BingoOptions.VOTE_LIST);
+        assertFalse(votes.isEmpty());
+        assertEquals(List.of("3", "2", "12"), votes.bingoLines());
+        assertEquals(List.of("1", "5"), BingoConfigurationData.VoteList.parseBingoLines(List.of(1, "5", 5, 1.5)));
+        assertTrue(config.setOptionValueFromString(goal, "10"));
+        config.reload();
+        assertEquals(10, config.getOptionValue(goal));
+        assertFalse(config.setOptionValueFromString(goal, "abc"));
+        source.setInt("bingoLinesToWin", 0);
+        config.reload();
+        assertEquals(1, config.getOptionValue(goal));
+    }
 
     @Test
     void readsNumericAndPercentageFinishGoalsFromConfigAndCommands() {

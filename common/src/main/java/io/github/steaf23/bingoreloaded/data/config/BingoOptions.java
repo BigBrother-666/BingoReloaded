@@ -1,5 +1,7 @@
 package io.github.steaf23.bingoreloaded.data.config;
 
+import io.github.steaf23.bingoreloaded.cards.CardSize;
+
 import java.util.List;
 
 public class BingoOptions {
@@ -85,6 +87,8 @@ public class BingoOptions {
 	public static final ConfigurationOption<BingoConfigurationData.VoteList> VOTE_LIST = new NonSerializableOption<>("voteList");
 
 	// Gameplay
+	public static final ConfigurationOption<Integer> BINGO_LINES_TO_WIN = new IntegerOption("bingoLinesToWin")
+			.withMin(1).withMax(CardSize.X5.maxLines()).withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<BingoFinishOption.Goal> BINGO_TEAMS_TO_FINISH = new BingoFinishOption("bingoTeamsToFinish")
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> STARTING_COUNTDOWN_TIME = new IntegerOption("startingCountdownTime").withMin(0)

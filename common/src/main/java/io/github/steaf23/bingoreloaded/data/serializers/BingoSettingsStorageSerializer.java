@@ -32,6 +32,7 @@ public class BingoSettingsStorageSerializer implements DataStorageSerializer<Bin
         storage.setInt("hotswap_goal", value.hotswapGoal());
         storage.setBoolean("expire_hotswap_tasks", value.expireHotswapTasks());
         storage.setInt("complete_goal", value.completeGoal());
+        storage.setInt("bingo_lines_to_win", value.bingoLinesToWin());
         storage.setBoolean("different_card_per_team", value.differentCardPerTeam());
         storage.setInt("blitz_start_duration", value.blitzStartDuration());
         storage.setInt("blitz_bonus_duration", value.blitzBonusDuration());
@@ -56,6 +57,7 @@ public class BingoSettingsStorageSerializer implements DataStorageSerializer<Bin
                 storage.getInt("hotswap_goal", 10),
                 storage.getBoolean("expire_hotswap_tasks", true),
                 storage.getInt("complete_goal", size.fullCardSize),
+                storage.getInt("bingo_lines_to_win", 1),
                 storage.getBoolean("different_card_per_team", false),
                 storage.getInt("blitz_start_duration", 4 * 6),// blitz counts in 10 seconds, so 4 * 6 * 10 == 4 minutes.
                 storage.getInt("blitz_bonus_duration", 1 * 6),// blitz counts in 10 seconds, so 1 * 6 * 10 == 1 minute.

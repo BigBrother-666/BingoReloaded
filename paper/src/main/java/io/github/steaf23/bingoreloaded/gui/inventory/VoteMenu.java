@@ -26,7 +26,7 @@ public class VoteMenu extends BasicMenu {
 
 	private final PregameLobby lobby;
 
-	private static final int[][] categoryPositions = new int[][]{{4}, {3, 5}, {2, 4, 6}, {1, 3, 5, 7}};
+	private static final int[][] categoryPositions = new int[][]{{4}, {3, 5}, {2, 4, 6}, {1, 3, 5, 7}, {0, 2, 4, 6, 8}};
 
 	private static final ItemTemplate EXIT = new ItemTemplate(8, ItemTypePaper.of(Material.BARRIER),
 			BingoMessage.MENU_EXIT.asPhrase().color(NamedTextColor.RED).decorate(TextDecoration.BOLD));
@@ -44,6 +44,7 @@ public class VoteMenu extends BasicMenu {
 		if (!voteList.gamemodes().isEmpty()) categoryMax++;
 		if (!voteList.kits().isEmpty()) categoryMax++;
 		if (!voteList.cardSizes().isEmpty()) categoryMax++;
+		if (!voteList.bingoLines().isEmpty()) categoryMax++;
 
 		if (categoryMax == 0) {
 			return;
@@ -55,12 +56,12 @@ public class VoteMenu extends BasicMenu {
 			BasicMenu gamemodeOptions = new BasicMenu(menuBoard, BingoMessage.VOTE_GAMEMODE.asPhrase(), 1);
 
 			int itemIndex = 0;
-			if (voteList.gamemodes().contains("regular")) {
+			if (voteList.gamemodes().contains(BingoGamemodes.BINGO.configName())) {
 				gamemodeOptions.addAction(new ItemTemplate(itemIndex, ItemTypePaper.of(Material.LIME_CONCRETE),
 						BingoGamemodes.BINGO.asComponent().decorate(TextDecoration.BOLD),
 						BingoMessage.INFO_REGULAR_DESC.asMultiline()), (args) -> {
 					PlayerHandle player = args.player();
-					lobby.voteGamemode("regular", player);
+					lobby.voteGamemode(BingoGamemodes.BINGO.configName(), player);
 					gamemodeOptions.close(player);
 				});
 				itemIndex++;
@@ -253,6 +254,31 @@ public class VoteMenu extends BasicMenu {
 			addAction(new ItemTemplate(positions[categoryIndex], 1, ItemTypePaper.of(Material.ENCHANTED_BOOK), BingoReloaded.applyTitleFormat(BingoMessage.VOTE_CARDSIZE.asPhrase())),
 					args -> cardSizeOptions.open(args.player()));
 			categoryIndex++;
+		}
+
+		if (!voteList.bingoLines().isEmpty()) {
+			var choices = voteList.bingoLines();
+			int rows = Math.ceilDiv(choices.size(), 7);
+			BasicMenu lineOptions = new BasicMenu(menuBoard, BingoMessage.VOTE_BINGO_LINES.asPhrase(), rows + 1);
+			for (int i = 0; i < choices.size(); i++) {
+				String value = choices.get(i);
+				int lines = Integer.parseInt(value);
+				int row = i / 7;
+				int rowSize = Math.min(7, choices.size() - row * 7);
+				int column = (9 - rowSize) / 2 + i % 7;
+				Component label = BingoMessage.bingoLines(lines);
+				ItemTemplate item = new ItemTemplate(column, row, ItemTypePaper.of(Material.GOLD_INGOT),
+						label.color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD),
+						BingoMessage.VOTE_BINGO_LINES_DESC.asMultiline(label)).setAmount(lines);
+				lineOptions.addAction(item, args -> {
+					lobby.voteBingoLines(value, args.player());
+					lineOptions.close(args.player());
+				});
+			}
+			lineOptions.addCloseAction(EXIT.copyToSlot(0, rows));
+			addAction(new ItemTemplate(positions[categoryIndex], 1, ItemTypePaper.of(Material.TARGET),
+					BingoReloaded.applyTitleFormat(BingoMessage.VOTE_BINGO_LINES.asPhrase())),
+					args -> lineOptions.open(args.player()));
 		}
 
 		addCloseAction(EXIT.copyToSlot(0, 2));

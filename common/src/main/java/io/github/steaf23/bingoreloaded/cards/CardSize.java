@@ -34,6 +34,10 @@ public enum CardSize implements ComponentLike
         }
     }
 
+    public int maxLines() {
+        return 2 * size + 2;
+    }
+
     public int getCardInventorySlot(int itemIndex)
     {
         int row;

@@ -2,6 +2,8 @@ package io.github.steaf23.bingoreloaded.settings;
 
 import io.github.steaf23.bingoreloaded.cards.CardSize;
 import io.github.steaf23.bingoreloaded.data.BingoSettingsData;
+import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
+import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
 import io.github.steaf23.bingoreloaded.gameloop.vote.VoteTicket;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
@@ -11,12 +13,14 @@ import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemodes;
 
 import java.util.EnumSet;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public class BingoSettingsBuilder {
 	// empty when this builder has changed. The preset name is not stored in the actual settings, only used by the builder.
 	private String preset;
 
-	private final BingoSession session;
+	private final BingoConfigurationData config;
+	private final Consumer<BingoSettings> onUpdate;
 	private String cardName;
 	private BingoGamemode mode;
 	private CardSize cardSize;
@@ -30,13 +34,19 @@ public class BingoSettingsBuilder {
 	private int hotswapGoal;
 	private boolean expireHotswapTasks;
 	private int completeGoal;
+	private Integer votedBingoLines;
 	private boolean differentCardPerTeam;
 	private int blitzStartDuration;
 	private int blitzBonusDuration;
 	private int blitzRecoveryDelay;
 
+	BingoSettingsBuilder(BingoConfigurationData config, Consumer<BingoSettings> onUpdate) {
+		this.config = config;
+		this.onUpdate = onUpdate;
+	}
+
 	public BingoSettingsBuilder(BingoSession session) {
-		this.session = session;
+		this(session.getPluginConfig(), session::onSettingUpdated);
 
 		BingoSettingsData data = new BingoSettingsData();
 		BingoSettings def = data.getDefaultSettings();
@@ -52,6 +62,7 @@ public class BingoSettingsBuilder {
 	}
 
 	public void fromOther(BingoSettings settings, String preset, boolean sendUpdated) {
+		votedBingoLines = null;
 		cardName = settings.cardName();
 		mode = settings.mode();
 		cardSize = settings.size();
@@ -76,8 +87,8 @@ public class BingoSettingsBuilder {
 	}
 
 	public BingoSettingsBuilder applyVoteResult(VoteTicket voteResult) {
-		BingoSettingsBuilder resultBuilder = new BingoSettingsBuilder(session);
-		resultBuilder.fromOther(view(), ""); // it's not a preset anymore if we vote and change settings...
+		BingoSettingsBuilder resultBuilder = new BingoSettingsBuilder(config, onUpdate);
+		resultBuilder.fromOther(view(), "", false);
 
 		BingoGamemode newMode = VoteTicket.CATEGORY_GAMEMODE.getValidResultOrNull(voteResult);
 		if (newMode != null) {
@@ -99,6 +110,9 @@ public class BingoSettingsBuilder {
 			resultBuilder.cardSize = newCardsize;
 		}
 
+		if (resultBuilder.mode == BingoGamemodes.BINGO) {
+			resultBuilder.votedBingoLines = VoteTicket.CATEGORY_BINGO_LINES.getValidResultOrNull(voteResult);
+		}
 		return resultBuilder;
 	}
 
@@ -257,8 +271,12 @@ public class BingoSettingsBuilder {
 		return this;
 	}
 
+	// Presets do not override the server default. Only the per-game builder gets a vote.
+	public int requestedBingoLines() {
+		return votedBingoLines == null ? config.getOptionValue(BingoOptions.BINGO_LINES_TO_WIN) : votedBingoLines;
+	}
+
 	public BingoSettings view() {
-		// Always generate a new id for the settings, by far the easiest way...
 		return new BingoSettings(
 				cardName,
 				mode,
@@ -273,6 +291,7 @@ public class BingoSettingsBuilder {
 				hotswapGoal,
 				expireHotswapTasks,
 				completeGoal,
+				mode == BingoGamemodes.BINGO ? Math.min(requestedBingoLines(), cardSize.maxLines()) : 1,
 				differentCardPerTeam,
 				blitzStartDuration,
 				blitzBonusDuration,
@@ -282,7 +301,7 @@ public class BingoSettingsBuilder {
 
 	public void settingsUpdated() {
 		preset = "";
-		session.onSettingUpdated(view());
+		onUpdate.accept(view());
 	}
 
 	public String preset() {

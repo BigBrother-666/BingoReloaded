@@ -102,6 +102,12 @@ public class PregameLobby implements GamePhase
         registerVote(VoteTicket.CATEGORY_CARDSIZE, cardSize, player);
     }
 
+    public void voteBingoLines(String lines, PlayerHandle player) {
+        if (config.getOptionValue(BingoOptions.VOTE_LIST).bingoLines().contains(lines)) {
+            registerVote(VoteTicket.CATEGORY_BINGO_LINES, lines, player);
+        }
+    }
+
     public void registerVote(VoteCategory<?> category, @NotNull String value, PlayerHandle player) {
         if (!config.getOptionValue(BingoOptions.USE_VOTE_SYSTEM)) {
             ConsoleMessenger.warn("Players cannot vote because useVoteSystem is set to false in config.yml!");

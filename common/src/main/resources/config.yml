@@ -144,7 +144,7 @@ teleportToLobbyAfterGame:
 # Use this to configure what options can be voted on.
 voteList:
   gamemodes:
-  - regular
+  - bingo
   - lockout
   - complete
   - hotswap
@@ -162,6 +162,14 @@ voteList:
   - default_card
   cardsizes:
   - '3'
+  - '5'
+  # Lines needed per team in Bingo. Set to [] to disable this vote.
+  # Allowed values are 1-12. A 3x3 card caps the winning vote at 8.
+  bingolines:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
   - '5'
 
 # ==========================================================================
@@ -224,7 +232,11 @@ disableStatistics: false # true or false
 disableNether: false
 disableTheEnd: false
 
-# Regular Bingo only. End after this many teams complete a line.
+# Bingo only. Each completed row, column or diagonal counts as one line.
+# Used unless a vote overrides it. Maximum 8 on 3x3 cards and 12 on 5x5 cards.
+bingoLinesToWin: 1
+
+# Bingo only. End after this many teams reach the line goal.
 # Use a positive number (2) or a percentage ("30%", rounded up) of the starting teams.
 # The target is capped at the starting team count. "100%" waits for all teams.
 # With multiple winners, finished teams spectate and all receive the winning rewards.

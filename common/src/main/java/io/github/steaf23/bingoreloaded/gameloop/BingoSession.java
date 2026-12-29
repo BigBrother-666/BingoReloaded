@@ -37,6 +37,7 @@ import io.github.steaf23.bingoreloaded.player.team.SoloTeamManager;
 import io.github.steaf23.bingoreloaded.player.team.TeamManager;
 import io.github.steaf23.bingoreloaded.settings.BingoSettings;
 import io.github.steaf23.bingoreloaded.settings.BingoSettingsBuilder;
+import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemodes;
 import io.github.steaf23.bingoreloaded.settings.PlayerKit;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.audience.ForwardingAudience;
@@ -50,7 +51,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.List;
 
 /**
  * This class represents a session of a bingo game on a single world(group).
@@ -131,10 +132,13 @@ public class BingoSession implements ForwardingAudience
             return false;
         }
 
-        BingoSettingsBuilder gameSettings = determineSettingsByVote(lobby);
+        VoteTicket votes = config.getOptionValue(BingoOptions.USE_VOTE_SYSTEM)
+                ? VoteTicket.getVoteResult(lobby.getAllVotes(), config.getOptionValue(BingoOptions.VOTE_LIST).bingoLines())
+                : new VoteTicket();
+        BingoSettingsBuilder gameSettings = votes.isEmpty() ? settingsBuilder : settingsBuilder.applyVoteResult(votes);
+        BingoSettings settings = gameSettings.view();
 
         BingoCardData cardsData = new BingoCardData();
-        BingoSettings settings = settingsBuilder.view();
         if (!cardsData.getCardNames().contains(settings.cardName())) {
             BingoMessage.NO_CARD.sendToAudience(this, NamedTextColor.RED, Component.text(settings.cardName()));
             return false;
@@ -146,13 +150,22 @@ public class BingoSession implements ForwardingAudience
             return false;
         }
 
+        announceVotes(votes, settings);
+        if (settings.mode() == BingoGamemodes.BINGO) {
+            if (gameSettings.requestedBingoLines() > settings.bingoLinesToWin()) {
+                BingoMessage.BINGO_LINES_CAPPED.sendToAudience(this, settings.size().asComponent(),
+                        BingoMessage.bingoLines(settings.bingoLinesToWin()));
+            }
+            BingoMessage.INFO_BINGO_GOAL.sendToAudience(this, BingoMessage.bingoLines(settings.bingoLinesToWin()));
+        }
+
         teamManager.setup();
         gameInfoMenu.updateTeamScores();
 		getGameManager().getRuntime().gameDisplay().update(gameInfoMenu);
 
         // First make sure the previous phase (PregameLobby) is ended.
         phase.end();
-        phase = new BingoGame(gameManager.getPlatform(), this, gameSettings == null ? settings : gameSettings.view(), config, this::onGameEnded, atPosition);
+        phase = new BingoGame(gameManager.getPlatform(), this, settings, config, this::onGameEnded, atPosition);
         phase.setup();
 
 		return true;
@@ -467,41 +480,20 @@ public class BingoSession implements ForwardingAudience
         return config;
     }
 
-    private BingoSettingsBuilder determineSettingsByVote(PregameLobby lobby) {
-        if (!config.getOptionValue(BingoOptions.USE_VOTE_SYSTEM)) {
-            return null;
+    private void announceVotes(VoteTicket votes, BingoSettings settings) {
+        boolean announced = false;
+        for (VoteCategory<?> category : List.of(VoteTicket.CATEGORY_GAMEMODE, VoteTicket.CATEGORY_KIT,
+                VoteTicket.CATEGORY_CARD, VoteTicket.CATEGORY_CARDSIZE, VoteTicket.CATEGORY_BINGO_LINES)) {
+            if (!votes.containsCategory(category)) continue;
+            if (category == VoteTicket.CATEGORY_BINGO_LINES && settings.mode() != BingoGamemodes.BINGO) continue;
+            if (!announced) {
+                sendMessage(Component.text(" "));
+                announced = true;
+            }
+            BingoMessage.VOTE_WON.sendToAudience(this, category.asComponent(),
+                    category.getValueComponent(votes.getVote(category)).decorate(TextDecoration.BOLD));
         }
-
-        VoteTicket voteResult = VoteTicket.getVoteResult(lobby.getAllVotes());
-        if (voteResult.isEmpty()) {
-            return null;
-        }
-
-        BingoSettingsBuilder result = settingsBuilder.applyVoteResult(voteResult);
-
-        Consumer<VoteCategory<?>> sendVoteMessage = category -> {
-            BingoMessage.VOTE_WON.sendToAudience(this,
-                    category.asComponent(),
-                    category.getValueComponent(voteResult.getVote(category)).decorate(TextDecoration.BOLD));
-        };
-        this.sendMessage(Component.text(" "));
-
-        if (voteResult.containsCategory(VoteTicket.CATEGORY_GAMEMODE)) {
-            sendVoteMessage.accept(VoteTicket.CATEGORY_GAMEMODE);
-        }
-        if (voteResult.containsCategory(VoteTicket.CATEGORY_KIT)) {
-            sendVoteMessage.accept(VoteTicket.CATEGORY_KIT);
-        }
-        if (voteResult.containsCategory(VoteTicket.CATEGORY_CARD)) {
-            sendVoteMessage.accept(VoteTicket.CATEGORY_CARD);
-        }
-        if (voteResult.containsCategory(VoteTicket.CATEGORY_CARDSIZE)) {
-            sendVoteMessage.accept(VoteTicket.CATEGORY_CARDSIZE);
-        }
-
-        this.sendMessage(Component.text(" "));
-
-        return result;
+        if (announced) sendMessage(Component.text(" "));
     }
 
     public boolean hasPlayer(@NotNull PlayerHandle p) {

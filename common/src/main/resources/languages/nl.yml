@@ -22,6 +22,8 @@ game:
     vote_gamemode: "Stem op een Spelmodus"
     vote_card: "Stem op een Kaart"
     vote_cardsize: "Stem op een kaartgrootte"
+    vote_bingolines: "Stem op het aantal lijnen"
+    vote_bingolines_desc: "Maak {0} om te winnen.\nRijen, kolommen en beide diagonalen tellen mee.\n<yellow>Alleen voor klassieke bingo. Klik om te stemmen.</yellow>"
     vote_count: "{0} spelers hebben gestemd op {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} kreeg de meeste stemmen!" # 0: vote category, 1: vote item
     no_griefing: "<red>Je kunt geen blokken plaatsen of breken voordat het spel is begonnen!"
@@ -31,8 +33,9 @@ game:
     give_cards: "Alle kits en bingo kaarten worden nu uitgedeeld!"
     no_card: "Bingo kan niet gestart worden met de kaart '{0}' want deze kaart bestaat niet!" # 0: card_name
     chosen_settings: "Bingo-spel starten! <gold>Beweeg je cursor hier</gold> om alle instellingen te bekijken."
+    lines_capped: "Voor een kaart van {0} is het doel verlaagd naar {1}."
   end:
-    line_finish: "Team {0} heeft als nummer {1} een lijn voltooid! ({1}/{2})"
+    line_finish: "Team {0} heeft als nummer {1} het doel van {3} bereikt! ({1}/{2})"
     line_winners: "Spel afgelopen! Winnende teams: {0}"
     bingo: "Gefeliciteerd, team {0} heeft het spel gewonnen!" # 0: winning team
   postgame:
@@ -89,7 +92,8 @@ menu:
     title: "Bingo Kaart"
     info_regular:
       name: "Bingo Kaart"
-      desc: "Het eerste team dat 1 lijn voltooid wint het spel. \nLijnen kunnen verticaal, horizontaal \nof diagonaal zijn."
+      desc: "Maak het vereiste aantal lijnen om te winnen.\nRijen, kolommen en beide diagonalen tellen mee."
+      goal: "Maak {0} om te winnen."
     info_lockout:
       name: "Lockout Bingo Kaart"
       desc: "Voltooi de meeste taken om te winnen. \nWanneer een taak door een team voltooid is \nkan niemand anders meer dezelfde taak voltooien."
@@ -119,10 +123,13 @@ menu:
     card: "Kaart"
     mode: "Spelmodus"
     cardsize: "Kaartgrootte"
+    bingolines: "Lijnen voor de winst"
+    one_line: "{0} lijn"
+    lines: "{0} lijnen"
     effects: "Effecten"
     vote: "Stem voor instellingen"
     modes:
-      regular: "Klassiek"
+      bingo: "Klassiek"
       lockout: "Lockout"
       complete: "Volle Kaart"
       hotswap: "Hot-Swap"

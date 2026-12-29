@@ -1,6 +1,7 @@
 package io.github.steaf23.bingoreloaded.cards;
 
 import io.github.steaf23.bingoreloaded.api.CardMenu;
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
 import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemode;
 import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemodes;
@@ -15,8 +16,13 @@ import java.util.List;
 public class BingoTaskCard extends TaskCard
 {
 
-    public BingoTaskCard(CardMenu menu, CardSize size, TaskProgressTracker progressTracker) {
+    private final int linesToWin;
+
+    public BingoTaskCard(CardMenu menu, CardSize size, int linesToWin, TaskProgressTracker progressTracker) {
         super(menu, size, progressTracker);
+        this.linesToWin = linesToWin;
+        menu.setInfo(BingoMessage.INFO_REGULAR_NAME.asPhrase(),
+                BingoMessage.INFO_BINGO_GOAL.asMultiline(BingoMessage.bingoLines(linesToWin)));
     }
 
     @Override
@@ -26,52 +32,33 @@ public class BingoTaskCard extends TaskCard
 
     @Override
     public boolean hasTeamWon(BingoTeam team) {
-        List<GameTask> allTasks = getTasks();
-        //check for rows and columns
-        for (int y = 0; y < size.size; y++) {
-            boolean completedRow = true;
-            boolean completedCol = true;
-            for (int x = 0; x < size.size; x++) {
-                int indexRow = size.size * y + x;
-                if (!allTasks.get(indexRow).isCompletedByTeam(team)) {
-                    completedRow = false;
-                }
+        return completedLines(team) >= linesToWin;
+    }
 
-                int indexCol = size.size * x + y;
-                if (!allTasks.get(indexCol).isCompletedByTeam(team)) {
-                    completedCol = false;
-                }
-            }
+    int completedLines(BingoTeam team) {
+        int width = size.size;
+        int lines = 0;
+        for (int i = 0; i < width; i++) {
+            if (isLineComplete(team, i * width, 1)) lines++;
+            if (isLineComplete(team, i, width)) lines++;
+        }
+        if (isLineComplete(team, 0, width + 1)) lines++;
+        if (isLineComplete(team, width - 1, width - 1)) lines++;
+        return lines;
+    }
 
-            if (completedRow || completedCol) {
-                return true;
+    private boolean isLineComplete(BingoTeam team, int start, int step) {
+        for (int i = 0; i < size.size; i++) {
+            if (!getTasks().get(start + i * step).isCompletedByTeam(team)) {
+                return false;
             }
         }
-
-        // check for diagonals
-        boolean completedDiagonal1 = true;
-        for (int idx = 0; idx < size.fullCardSize; idx += size.size + 1) {
-            if (!allTasks.get(idx).isCompletedByTeam(team)) {
-                completedDiagonal1 = false;
-                break;
-            }
-        }
-
-        boolean completedDiagonal2 = true;
-        for (int idx = 0; idx < size.fullCardSize; idx += size.size - 1) {
-            if (idx != 0 && idx != size.fullCardSize - 1) {
-                if (!allTasks.get(idx).isCompletedByTeam(team)) {
-                    completedDiagonal2 = false;
-                    break;
-                }
-            }
-        }
-        return completedDiagonal1 || completedDiagonal2;
+        return true;
     }
 
     @Override
     public BingoTaskCard copy(@Nullable Component alternateTitle) {
-        BingoTaskCard card = new BingoTaskCard(menu.copy(alternateTitle), this.size, getProgressTracker());
+        BingoTaskCard card = new BingoTaskCard(menu.copy(alternateTitle), this.size, linesToWin, getProgressTracker());
         List<GameTask> newTasks = new ArrayList<>();
         for (GameTask slot : getTasks()) {
             newTasks.add(slot.copy());

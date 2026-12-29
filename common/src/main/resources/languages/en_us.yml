@@ -21,6 +21,8 @@ game:
     vote_gamemode: "Vote for a Gamemode"
     vote_card: "Vote for a Card"
     vote_cardsize: "Vote for a card size"
+    vote_bingolines: "Vote for the line goal"
+    vote_bingolines_desc: "Complete {0} to win.\nRows, columns and both diagonals count.\n<yellow>Bingo only. Click to vote.</yellow>"
     vote_count: "{0} player(s) voted for {1} {2}" # DYNAMIC 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} received the most votes!" # DYNAMIC 0: vote category, 1: vote item
     no_griefing: "<red>You cannot place or break any blocks before the game has started!"
@@ -30,8 +32,9 @@ game:
     give_cards: "Giving all participants Kits and Cards!" # DYNAMIC
     no_card: "Cannot start game with the card '{0}' because it does not exist!" # DYNAMIC 0: card_name
     chosen_settings: "Starting bingo game! <gold>Move your cursor here</gold> to view all settings."
+    lines_capped: "The goal has been capped at {1} for a {0} card."
   end:
-    line_finish: "Team {0} completed a line in place #{1}! ({1}/{2})"
+    line_finish: "Team {0} reached the goal of {3} in place #{1}! ({1}/{2})"
     line_winners: "Game over! Winning teams: {0}"
     bingo: "Congratulations! Team {0} has won the Bingo!" # DYNAMIC 0: winning team
   postgame:
@@ -88,7 +91,8 @@ menu:
     title: "Card Viewer"
     info_regular:
       name: "Regular Bingo Card"
-      desc: "First team to complete 1 line wins. \nLines can span vertically, horizontally \nor diagonally."
+      desc: "Complete the required number of lines to win.\nRows, columns and both diagonals count."
+      goal: "Complete {0} to win."
     info_lockout:
       name: "Lockout Bingo Card"
       desc: "Complete the most tasks to win. \nWhen a task has been completed \nit cannot be complete by another team."
@@ -118,10 +122,13 @@ menu:
     card: "Card"
     mode: "Gamemode"
     cardsize: "Card Size"
+    bingolines: "Lines to win"
+    one_line: "{0} line"
+    lines: "{0} lines"
     effects: "Player Effects"
     vote: "Vote For Settings"
     modes:
-      regular: "Regular"
+      bingo: "Regular"
       lockout: "Lockout"
       complete: "Complete-X"
       hotswap: "Hot-Swap"

@@ -48,6 +48,9 @@ public enum BingoMessage
     VOTE_KIT("game.lobby.vote_kit"),
     VOTE_CARD("game.lobby.vote_card"),
     VOTE_CARDSIZE("game.lobby.vote_cardsize"),
+    VOTE_BINGO_LINES("game.lobby.vote_bingolines"),
+    VOTE_BINGO_LINES_DESC("game.lobby.vote_bingolines_desc"),
+    BINGO_LINES_CAPPED("game.start.lines_capped"),
     VOTE_COUNT("game.lobby.vote_count"),
     VOTE_WON("game.lobby.vote_won"),
     NO_GRIEFING("game.lobby.no_griefing"),
@@ -105,6 +108,7 @@ public enum BingoMessage
     CARD_TITLE("menu.card.title"),
     INFO_REGULAR_NAME("menu.card.info_regular.name"),
     INFO_REGULAR_DESC("menu.card.info_regular.desc"),
+    INFO_BINGO_GOAL("menu.card.info_regular.goal"),
     INFO_LOCKOUT_NAME("menu.card.info_lockout.name"),
     INFO_LOCKOUT_DESC("menu.card.info_lockout.desc"),
     INFO_COMPLETE_NAME("menu.card.info_complete.name"),
@@ -130,7 +134,10 @@ public enum BingoMessage
     OPTIONS_EFFECTS("menu.options.effects"),
     OPTIONS_VOTE("menu.options.vote"),
     OPTIONS_CARDSIZE("menu.options.cardsize"),
-    MODE_BINGO("menu.options.modes.regular"),
+    OPTIONS_BINGO_LINES("menu.options.bingolines"),
+    BINGO_ONE_LINE("menu.options.one_line"),
+    BINGO_LINES("menu.options.lines"),
+    MODE_BINGO("menu.options.modes.bingo"),
     MODE_LOCKOUT("menu.options.modes.lockout"),
     MODE_COMPLETE("menu.options.modes.complete"),
     MODE_HOTSWAP("menu.options.modes.hotswap"),
@@ -215,6 +222,10 @@ public enum BingoMessage
             }
             value.translation = text.getString(value.key, fallbackText.getString(value.key, value.translation));
         }
+    }
+
+    public static Component bingoLines(int lines) {
+        return (lines == 1 ? BINGO_ONE_LINE : BINGO_LINES).asPhrase(Component.text(lines));
     }
 
     public String rawTranslation() {

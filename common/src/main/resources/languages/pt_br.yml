@@ -22,6 +22,8 @@ game:
     vote_gamemode: "Vote em um Modo de Jogo"
     vote_card: "Vote em uma Cartela"
     vote_cardsize: "Vote no tamanho da cartela"
+    vote_bingolines: "Vote no número de linhas"
+    vote_bingolines_desc: "Complete {0} para vencer.\nFileiras, colunas e as duas diagonais contam.\n<yellow>Somente no Bingo normal. Clique para votar.</yellow>"
     vote_count: "{0} jogador(es) votaram em {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} recebeu o maior número de votos!" # 0: vote category, 1: vote item
     no_griefing: "<red>Você não pode colocar ou quebrar blocos antes do jogo começar!"
@@ -31,8 +33,9 @@ game:
     give_cards: "Entregando Cartelas e Kits aos participantes!"
     no_card: "Não foi possível iniciar o jogo com a Cartela '{0}', pois ela não existe!" # 0: card_name
     chosen_settings: "Iniciando o jogo de bingo! <gold>Mova o seu cursor aqui</gold> para ver todas as configurações."
+    lines_capped: "Na cartela {0}, a meta foi limitada a {1}."
   end:
-    line_finish: "O time {0} completou uma linha em {1}º lugar! ({1}/{2})"
+    line_finish: "A equipe {0} atingiu a meta de {3} em {1}º lugar! ({1}/{2})"
     line_winners: "Fim de jogo! Times vencedores: {0}"
     bingo: "Parabéns! Time {0} venceu o Bingo!" # 0: winning team
   postgame:
@@ -89,7 +92,8 @@ menu:
     title: "Cartão de Bingo"
     info_regular:
       name: "Cartão de Bingo Normal"
-      desc: "Vence o primeiro time a completar uma linha. \nLinhas podem ser verticais, horizontais \nou diagonais."
+      desc: "Complete o número de linhas exigido para vencer.\nFileiras, colunas e as duas diagonais contam."
+      goal: "Complete {0} para vencer."
     info_lockout:
       name: "Cartão de Bingo Lockout"
       desc: "Vence o time que mais completar tarefas. \nQuando uma tarefa é completa \nela não pode ser completada por outro time."
@@ -119,10 +123,13 @@ menu:
     card: "Cartela"
     mode: "Modo de Jogo"
     cardsize: "Tamanho da Cartela"
+    bingolines: "Linhas para vencer"
+    one_line: "{0} linha"
+    lines: "{0} linhas"
     effects: "Efeitos de Jogador"
     vote: "Vote em Opções"
     modes:
-      regular: "Normal"
+      bingo: "Normal"
       lockout: "Lockout"
       complete: "Complete-X"
       hotswap: "Hot-Swap"

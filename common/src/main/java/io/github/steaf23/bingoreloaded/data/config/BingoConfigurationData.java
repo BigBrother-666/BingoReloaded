@@ -1,5 +1,6 @@
 package io.github.steaf23.bingoreloaded.data.config;
 
+import io.github.steaf23.bingoreloaded.cards.CardSize;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataAccessor;
 import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataType;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
@@ -14,13 +15,22 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 public class BingoConfigurationData
 {
-    public record VoteList(List<String> gamemodes, List<String> kits, List<String> cards, List<String> cardSizes)
+    public record VoteList(List<String> gamemodes, List<String> kits, List<String> cards, List<String> cardSizes, List<String> bingoLines)
     {
+        public static final List<String> LINE_COUNTS = IntStream.rangeClosed(1, CardSize.X5.maxLines())
+                .mapToObj(Integer::toString).toList();
+
+        // Paper can return a mix of integers and strings from a YAML list.
+        static List<String> parseBingoLines(List<?> values) {
+            return values.stream().map(String::valueOf).filter(LINE_COUNTS::contains).distinct().toList();
+        }
+
         public boolean isEmpty() {
-            return this.gamemodes.isEmpty() && this.kits.isEmpty() && this.cards.isEmpty() && this.cardSizes.isEmpty();
+            return this.gamemodes.isEmpty() && this.kits.isEmpty() && this.cards.isEmpty() && this.cardSizes.isEmpty() && bingoLines.isEmpty();
         }
     }
 
@@ -77,9 +87,14 @@ public class BingoConfigurationData
                 config.getList("voteList.gamemodes", TagDataType.STRING),
                 config.getList("voteList.kits", TagDataType.STRING),
                 config.getList("voteList.cards", TagDataType.STRING),
-                config.getList("voteList.cardsizes", TagDataType.STRING)));
+                config.getList("voteList.cardsizes", TagDataType.STRING),
+                VoteList.parseBingoLines(config.getList("voteList.bingolines", TagDataType.STRING))));
 
         // Gameplay
+        setOptionValueForce(BingoOptions.BINGO_LINES_TO_WIN, name -> {
+            int lines = config.getInt(name, 1);
+            return Math.clamp(lines, 1, CardSize.X5.maxLines());
+        });
         setOptionValueForce(BingoOptions.BINGO_TEAMS_TO_FINISH, name -> {
             if (!config.contains(name)) {
                 return BingoFinishOption.Goal.FIRST_TEAM;

@@ -22,6 +22,8 @@ game:
     vote_gamemode: "Stimmen Sie für einen SpielMode"
     vote_card: "Stimmen Sie für eine Karte"
     vote_cardsize: "Abstimmung über Kartengröße"
+    vote_bingolines: "Über die Linienzahl abstimmen"
+    vote_bingolines_desc: "Vervollständigt {0}, um zu gewinnen.\nReihen, Spalten und beide Diagonalen zählen.\n<yellow>Nur für Bingo. Klicken zum Abstimmen.</yellow>"
     vote_count: "{0} Die Spieler stimmten dafür {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} Hat die meisten Stimmen erhalten!" # 0: vote category, 1: vote item
     no_griefing: "<red>Kein Griefing erlaubt"
@@ -31,8 +33,9 @@ game:
     give_cards: "Alle Teilnehmer erhalten Ausrüstung und eine Bingokarte!"
     no_card: "Das Spiel kann mit der Karte '{0}' nicht gestartet werden, da die Karte nicht existiert!" # 0: card_name
     chosen_settings: "Bingo-Spiel startet! <gold>Bewege deinen Cursor hierher</gold>, um alle Einstellungen anzusehen."
+    lines_capped: "Auf einer {0}-Karte ist das Ziel auf {1} begrenzt."
   end:
-    line_finish: "Team {0} hat als Nr. {1} eine Reihe vervollständigt! ({1}/{2})"
+    line_finish: "Team {0} hat das Ziel ({3}) auf Platz {1} erreicht! ({1}/{2})"
     line_winners: "Spiel beendet! Gewonnen haben: {0}"
     bingo: "Herzlichen Glückwunsch! Team {0} hat das Bingo gewonnen!" # 0: winning team
   postgame:
@@ -89,7 +92,8 @@ menu:
     title: "Kartenansicht"
     info_regular:
       name: "Reguläre Bingo-Karte"
-      desc: "Das erste Team, das eine Reihe komplettiert, gewinnt. \nZeilen können vertikal, horizontal \noder diagonal sein."
+      desc: "Erreicht die vorgegebene Linienzahl, um zu gewinnen.\nReihen, Spalten und beide Diagonalen zählen."
+      goal: "Vervollständigt {0}, um zu gewinnen."
     info_lockout:
       name: "Lockout Bingo-Karte"
       desc: "Erledige die meisten Aufgaben, um zu gewinnen. \nSobald eine Aufgabe erledigt ist, \nkann sie nicht von einem anderen Team erledigt werden."
@@ -120,9 +124,12 @@ menu:
     mode: "Spielmodus"
     effects: "Spielereffekte"
     cardsize: "Kartengröße"
+    bingolines: "Linien zum Sieg"
+    one_line: "{0} Linie"
+    lines: "{0} Linien"
     vote: "Für Einstellungen abstimmen"
     modes:
-      regular: "Regulär"
+      bingo: "Regulär"
       lockout: "Lockout"
       complete: "Komplett-X"
       hotswap: "Hot-Swap"

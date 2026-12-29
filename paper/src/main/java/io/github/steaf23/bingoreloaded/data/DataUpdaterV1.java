@@ -333,6 +333,7 @@ public class DataUpdaterV1
                         oldSettings.hotswapGoal(),
                         true,
                         oldSettings.size.fullCardSize,
+                        1,
                         false,
                         4 * 6,
                         1 * 6,

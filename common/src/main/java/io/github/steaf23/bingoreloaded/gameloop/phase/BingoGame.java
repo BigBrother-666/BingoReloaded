@@ -393,7 +393,8 @@ public class BingoGame implements GamePhase
             return;
         }
         BingoMessage.BINGO_FINISH.sendToAudience(session, team.getColoredName(),
-                Component.text(finishes.teams().size()), Component.text(finishes.target()));
+                Component.text(finishes.teams().size()), Component.text(finishes.target()),
+                BingoMessage.bingoLines(settings.bingoLinesToWin()));
         for (BingoParticipant member : team.getMembers()) {
             member.takeEffects(false);
             member.sessionPlayer().ifPresent(player -> player.setGamemode(PlayerGamemode.SPECTATOR));
