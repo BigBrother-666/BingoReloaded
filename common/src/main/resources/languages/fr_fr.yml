@@ -119,7 +119,7 @@ menu:
       name: "Carte Bingo Blitz"
       desc: "Travaillez ensemble en une seule équipe pour améliorer votre meilleur score !\nVous êtes limité par le temps et chaque tâche accomplie ajoute du temps bonus.\nLa partie se termine lorsque le temps est écoulé."
     show_team_card:
-      desc: "Affiche la carte de votre équipe"
+      details: "Cliquez pour voir les détails"
       name: "Carte d'équipe <0>"
       title: "Afficher la carte d'équipe"
   options:

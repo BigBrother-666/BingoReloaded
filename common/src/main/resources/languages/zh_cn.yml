@@ -120,7 +120,7 @@ menu:
       name: "闪电宾果卡"
       desc: "作为一个团队合作，挑战更高分数！\n你们将在严格的时间限制下进行游戏，每完成一个任务都会增加奖励时间。\n时间耗尽时游戏结束。"
     show_team_card:
-      desc: "以此队伍的视角查看Bingo卡片。"
+      details: "点击查看详情"
       name: "<0> 的Bingo卡片"
       title: "显示队伍卡片"
   options:

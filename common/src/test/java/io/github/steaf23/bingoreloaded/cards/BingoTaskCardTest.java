@@ -2,12 +2,15 @@ package io.github.steaf23.bingoreloaded.cards;
 
 import io.github.steaf23.bingoreloaded.api.CardDisplayInfo;
 import io.github.steaf23.bingoreloaded.api.CardMenu;
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
+import io.github.steaf23.bingoreloaded.menu.TeamCardLore;
 import io.github.steaf23.bingoreloaded.player.VirtualBingoPlayer;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
 import io.github.steaf23.bingoreloaded.tasks.GameTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -31,6 +34,35 @@ class BingoTaskCardTest {
         for (int index : positions) {
             assertTrue(card.getTasks().get(index).complete(player, 0));
         }
+    }
+
+    @Test
+    void previewShowsOnlyTheSelectedTeamsProgressInCardOrder() {
+        var card = makeCard(CardSize.X3, 1);
+        team.setCard(card);
+        var other = new BingoTeam("blue", NamedTextColor.BLUE, Component.empty(), Component.empty());
+        other.setCard(card);
+        complete(card, 1, 5, 6);
+
+        var plain = PlainTextComponentSerializer.plainText();
+        var lore = TeamCardLore.build(team);
+        assertEquals(plain.serialize(BingoMessage.GAME_SCOREBOARD_TITLE.asPhrase()) + " 3", plain.serialize(lore.getFirst()));
+        assertEquals(List.of("•✔•", "••✔", "✔••"), lore.subList(1, 4).stream()
+                .map(line -> plain.serialize(line).replace(" ", "")).toList());
+        assertEquals(plain.serialize(BingoMessage.SHOW_TEAM_CARD_DETAILS.asPhrase()), plain.serialize(lore.getLast()));
+        assertTrue(TeamCardLore.build(other).subList(1, 4).stream()
+                .allMatch(line -> plain.serialize(line).replace(" ", "").equals("•••")));
+    }
+
+    @Test
+    void previewUsesTheFullFiveByFiveCard() {
+        assertTrue(TeamCardLore.build(team).isEmpty());
+        var card = makeCard(CardSize.X5, 1);
+        team.setCard(card);
+        complete(card, 24);
+        var lore = TeamCardLore.build(team);
+        assertEquals(7, lore.size());
+        assertEquals("••••✔", PlainTextComponentSerializer.plainText().serialize(lore.get(5)).replace(" ", ""));
     }
 
     @Test

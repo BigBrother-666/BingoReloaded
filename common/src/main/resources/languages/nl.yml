@@ -119,7 +119,7 @@ menu:
       name: "Blitz Bingokaart"
       desc: "Werk samen als één team om jullie topscore te verbeteren!\nJe speelt tegen een strikte timer en elke voltooide taak voegt bonustijd toe.\nHet spel eindigt wanneer de tijd op is."
     show_team_card:
-      desc: "Bekijk de bingokaart van dit team."
+      details: "Klik voor details"
       name: "Bingokaart van <0>"
       title: "Toon Teamkaart"
   options:

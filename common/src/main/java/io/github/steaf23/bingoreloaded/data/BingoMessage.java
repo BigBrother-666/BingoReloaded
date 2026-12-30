@@ -132,7 +132,7 @@ public enum BingoMessage
     INFO_BLITZ_DESC("menu.card.info_blitz.desc"),
     SHOW_TEAM_CARD_TITLE("menu.card.show_team_card.title"),
     SHOW_TEAM_CARD_NAME("menu.card.show_team_card.name"),
-    SHOW_TEAM_CARD_DESC("menu.card.show_team_card.desc"),
+    SHOW_TEAM_CARD_DETAILS("menu.card.show_team_card.details"),
     OPTIONS_TITLE("menu.options.title"),
     OPTIONS_START("menu.options.start"),
     OPTIONS_END("menu.options.end"),

@@ -119,7 +119,7 @@ menu:
       name: "Cartão de Bingo Blitz"
       desc: "Trabalhem juntos como uma única equipe para melhorar sua pontuação máxima!\nVocês têm tempo limitado e cada tarefa concluída adiciona tempo bônus.\nA partida termina quando o tempo acabar."
     show_team_card:
-      desc: "Veja a cartela de bingo desta equipe."
+      details: "Clique para ver detalhes"
       name: "Cartela de <0>"
       title: "Mostrar Cartela da Equipe"
   options:

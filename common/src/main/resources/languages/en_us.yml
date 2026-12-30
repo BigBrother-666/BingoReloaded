@@ -121,7 +121,7 @@ menu:
     show_team_card:
       title: "See cards of other teams"
       name: "<0>'s Bingo Card"
-      desc: "View the card as if you were this team."
+      details: "Click to view details"
   options:
     title: "Options Menu"
     start: "Start The Game"

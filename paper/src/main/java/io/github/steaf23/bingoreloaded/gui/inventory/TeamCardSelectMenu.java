@@ -8,6 +8,7 @@ import io.github.steaf23.bingoreloaded.lib.inventory.FilterType;
 import io.github.steaf23.bingoreloaded.lib.inventory.PaginatedDataMenu;
 import io.github.steaf23.bingoreloaded.lib.inventory.action.MenuAction;
 import io.github.steaf23.bingoreloaded.lib.item.ItemTemplate;
+import io.github.steaf23.bingoreloaded.menu.TeamCardLore;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -50,7 +51,7 @@ public class TeamCardSelectMenu extends PaginatedDataMenu<BingoTeam>
 
     @Override
     public ItemTemplate editItem(ItemTemplate item, BingoTeam bingoTeam, boolean selected) {
-        return item.setLore(INPUT_LEFT_CLICK.append(BingoMessage.SHOW_TEAM_CARD_DESC.asPhrase()))
+        return item.setLore(TeamCardLore.build(bingoTeam))
                 .setLeatherColor(bingoTeam.getColor());
     }
 }

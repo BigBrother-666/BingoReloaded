@@ -119,7 +119,7 @@ menu:
       name: "Blitz-Bingokarte"
       desc: "Arbeitet als ein Team zusammen, um euren Höchstpunktestand zu verbessern!\nIhr steht unter Zeitdruck und jede abgeschlossene Aufgabe bringt Bonuszeit.\nDas Spiel endet, sobald eure Zeit abgelaufen ist."
     show_team_card:
-      desc: "Zeigt die Teamkarte an"
+      details: "Klicken, um Details anzuzeigen"
       name: "Teamkarte <0>"
       title: "Teamkarte anzeigen"
   options:
