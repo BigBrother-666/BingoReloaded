@@ -24,6 +24,7 @@ import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.item.ItemType;
 import io.github.steaf23.bingoreloaded.lib.api.item.StackHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
+import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
 import io.github.steaf23.bingoreloaded.lib.event.EventResults;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
@@ -61,6 +62,7 @@ public class BingoSession implements ForwardingAudience
 {
     public BingoSettingsBuilder settingsBuilder;
     public final BingoGameInfoMenu gameInfoMenu;
+    public final SharedDisplay gameDisplay;
     public final TeamManager teamManager;
     private final GameManager gameManager;
     private final BingoConfigurationData config;
@@ -81,6 +83,7 @@ public class BingoSession implements ForwardingAudience
 
         boolean showPlayerInScoreboard = config.getOptionValue(BingoOptions.SHOW_PLAYER_IN_SCOREBOARD);
 		this.gameInfoMenu = new BingoGameInfoMenu(this, showPlayerInScoreboard);
+        this.gameDisplay = gameManager.getRuntime().createGameDisplay();
         this.settingsBuilder = new BingoSettingsBuilder(this);
         if (config.getOptionValue(BingoOptions.SINGLE_PLAYER_TEAMS)) {
             this.teamManager = new SoloTeamManager(this);
@@ -158,8 +161,6 @@ public class BingoSession implements ForwardingAudience
         }
 
         teamManager.setup();
-        gameInfoMenu.updateTeamScores();
-		getGameManager().getRuntime().gameDisplay().update(gameInfoMenu);
 
         // First make sure the previous phase (PregameLobby) is ended.
         phase.end();
@@ -212,6 +213,7 @@ public class BingoSession implements ForwardingAudience
         // When we came from the PostGamePhase we need to make sure to end it properly
         if (phase != null) {
             phase.end();
+            gameDisplay.clearPlayers();
         }
 
         phase = new PregameLobby(this, config);
@@ -280,7 +282,7 @@ public class BingoSession implements ForwardingAudience
     }
 
     private void broadcastPlayerStatus(BingoMessage message, PlayerHandle player) {
-        message.sendToAudience(Audience.audience(getPlayersInWorld()), player.displayName());
+        message.sendToAudience(worldAudience(), player.displayName());
     }
 
     public void onGameEnded(BingoGame game, @Nullable BingoTeam winningTeam) {
@@ -394,9 +396,9 @@ public class BingoSession implements ForwardingAudience
             teamManager.handlePlayerJoinedSessionWorld(player);
             phase.handlePlayerJoinedSessionWorld(player);
 
-            if (isRunning()) {
-                getGameManager().getRuntime().gameDisplay().addPlayer(player);
-                if (hasPlayer(player) && player.gamemode() == PlayerGamemode.SPECTATOR
+            if (isRunning() && hasPlayer(player)) {
+                gameDisplay.addPlayer(player);
+                if (player.gamemode() == PlayerGamemode.SPECTATOR
                         && teamManager.getPlayerAsParticipant(player) == null) {
                     broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
                 }
@@ -426,7 +428,7 @@ public class BingoSession implements ForwardingAudience
                 BingoMessage.LEAVE.sendToAudience(player);
             }
 
-			getGameManager().getRuntime().gameDisplay().removePlayer(player);
+            gameDisplay.removePlayer(player);
             teamDisplay.update();
 
             if (!config.getOptionValue(BingoOptions.END_GAME_WITHOUT_TEAMS)) {
@@ -558,11 +560,17 @@ public class BingoSession implements ForwardingAudience
     }
 
     public void destroy() {
+        gameDisplay.clearPlayers();
         teamDisplay.reset();
     }
 
     public Set<PlayerHandle> getPlayersInWorld() {
         return worlds.getPlayers();
+    }
+
+    /** Public match updates include spectators. The session itself targets participants only. */
+    public Audience worldAudience() {
+        return worlds.audience();
     }
 
     @Override

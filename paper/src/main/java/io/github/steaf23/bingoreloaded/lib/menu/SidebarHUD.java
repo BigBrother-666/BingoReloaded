@@ -50,7 +50,9 @@ public class SidebarHUD {
 
 	public void removeFromPlayer(Player player) {
 		subscribers.remove(player.getUniqueId());
-		player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+		if (player.getScoreboard() == board) {
+			player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+		}
 	}
 
 	public void setTitle(Component title) {
@@ -81,7 +83,7 @@ public class SidebarHUD {
 	public void removeAll() {
 		for (UUID sub : subscribers) {
 			Player player = Bukkit.getPlayer(sub);
-			if (player != null) {
+			if (player != null && player.getScoreboard() == board) {
 				player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
 			}
 		}

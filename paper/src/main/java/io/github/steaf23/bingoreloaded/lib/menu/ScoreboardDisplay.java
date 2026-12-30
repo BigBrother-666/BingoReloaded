@@ -80,6 +80,7 @@ public class ScoreboardDisplay implements SharedDisplay {
 
 	@Override
 	public void clearPlayers() {
+		data = null;
 		players.clear();
 		this.sidebar.removeAll();
 	}

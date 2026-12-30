@@ -3,11 +3,14 @@ package io.github.steaf23.bingoreloaded.data.world;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
+import net.kyori.adventure.audience.Audience;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * A world group represents a group of 3 worlds, world_name, world_name_nether and world_name_the_end
@@ -36,14 +39,17 @@ public record WorldGroup(ServerSoftware platform, String worldName, UUID overwor
         return overworldId.equals(uuid) || netherId.equals(uuid) || endId.equals(uuid);
     }
 
+    public Audience audience() {
+        return Audience.audience(getPlayers());
+    }
+
     public Set<PlayerHandle> getPlayers() {
         Set<PlayerHandle> players = new HashSet<>();
-        if (getOverworld() != null)
-            players.addAll(getOverworld().players());
-        if (getNetherWorld() != null)
-            players.addAll(getNetherWorld().players());
-        if (getEndWorld() != null)
-            players.addAll(getEndWorld().players());
+        // Disabled dimensions reuse the overworld ID. Read each world's players only once.
+        Stream.of(overworldId, netherId, endId)
+                .filter(Objects::nonNull).distinct()
+                .map(platform::getWorld).filter(Objects::nonNull)
+                .forEach(world -> players.addAll(world.players()));
         return players;
     }
 }

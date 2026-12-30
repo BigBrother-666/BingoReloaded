@@ -88,6 +88,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -102,6 +103,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	private EventListenerPaper eventListener;
 	private TeamChatCommand teamChat;
 	private ScoreboardDisplay gameDisplay;
+	private final Set<ScoreboardDisplay> gameDisplays = Collections.newSetFromMap(new WeakHashMap<>());
 	private ScoreboardDisplay settingsDisplay;
 	private final Map<BingoSession, ScoreboardDisplay> lobbyDisplays = new WeakHashMap<>();
 	private BingoClientManager clientManager;
@@ -180,6 +182,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	public void onConfigReloaded(BingoConfigurationData config) {
 		boolean enabled = !config.getOptionValue(BingoOptions.DISABLE_SCOREBOARD_SIDEBAR);
 		gameDisplay.refresh(enabled);
+		gameDisplays.forEach(display -> display.refresh(enabled));
 		settingsDisplay.refresh(enabled);
 		lobbyDisplays.values().forEach(display -> display.refresh(enabled));
 	}
@@ -403,6 +406,17 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	@Override
 	public SharedDisplay gameDisplay() {
 		return gameDisplay;
+	}
+
+	@Override
+	public SharedDisplay createGameDisplay() {
+		if (bingo.config().getOptionValue(BingoOptions.CONFIGURATION) == BingoOptions.PluginConfiguration.SINGULAR) {
+			return gameDisplay;
+		}
+		var display = new ScoreboardDisplay("game");
+		display.refresh(!bingo.config().getOptionValue(BingoOptions.DISABLE_SCOREBOARD_SIDEBAR));
+		gameDisplays.add(display);
+		return display;
 	}
 
 	@Override

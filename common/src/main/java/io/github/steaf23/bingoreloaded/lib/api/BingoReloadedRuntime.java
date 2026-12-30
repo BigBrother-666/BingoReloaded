@@ -58,6 +58,10 @@ public interface BingoReloadedRuntime {
 
 	TeamDisplay createTeamDisplay(BingoSession session);
 	SharedDisplay gameDisplay();
+	default SharedDisplay createGameDisplay() {
+		return gameDisplay();
+	}
+
 	SharedDisplay settingsDisplay();
 
 	default SharedDisplay settingsDisplay(BingoSession session) {

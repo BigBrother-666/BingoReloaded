@@ -25,6 +25,7 @@ import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.item.ItemType;
 import io.github.steaf23.bingoreloaded.lib.api.item.StackHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
+import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
 import io.github.steaf23.bingoreloaded.lib.event.EventResults;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
@@ -187,10 +188,9 @@ public class BingoGame implements GamePhase
                 HoverEvent.showText(hoverMessage),
                 Component.empty()), session);
 
-        session.getPlayersInWorld().stream().filter(p -> getTeamManager().getPlayerAsParticipant(p) == null)
-                .forEach(spectator -> spectator.setGamemode(PlayerGamemode.SPECTATOR));
-
-        getTeamManager().getParticipants().forEach(p ->
+        var participants = teamManager.getParticipants();
+        setupViewers(session.getPlayersInWorld(), participants, session.gameDisplay);
+        participants.forEach(p ->
         {
             if (p.sessionPlayer().isPresent()) {
                 PlayerHandle player = p.sessionPlayer().get();
@@ -203,7 +203,6 @@ public class BingoGame implements GamePhase
                         .setParticles(false));
                 player.setLevel(0);
                 player.setExp(0.0f);
-				getSession().getGameManager().getRuntime().gameDisplay().addPlayer(player);
 				getSession().getGameManager().getRuntime().getClientManager().updateCard(player, p.getCard().orElse(null));
             } else if (!p.alwaysActive()) {
                 // If the player is not online, we can remove them from the game, as they probably did not intend on playing in this session
@@ -219,7 +218,7 @@ public class BingoGame implements GamePhase
 
         // Post-start Setup
         scoreboard.setup(settings);
-		session.getGameManager().getRuntime().gameDisplay().update(scoreboard);
+        session.gameDisplay.update(scoreboard);
 
         // Countdown before the game actually starts
         startingTimer = new CountdownTimer(Math.max(1, config.getOptionValue(BingoOptions.STARTING_COUNTDOWN_TIME)), 6, 3, this::onStartingTimerFinished);
@@ -261,6 +260,17 @@ public class BingoGame implements GamePhase
                 startingTimer.start();
             }
         });
+    }
+
+    static void setupViewers(Set<PlayerHandle> viewers, Set<BingoParticipant> participants, SharedDisplay display) {
+        Set<UUID> participantIds = new HashSet<>();
+        participants.forEach(p -> participantIds.add(p.getId()));
+        for (PlayerHandle player : viewers) {
+            if (!participantIds.contains(player.uniqueId())) {
+                player.setGamemode(PlayerGamemode.SPECTATOR);
+            }
+            display.addPlayer(player);
+        }
     }
 
     public boolean hasStarted() {
@@ -307,12 +317,12 @@ public class BingoGame implements GamePhase
         } else {
             ConsoleMessenger.bug("Could not stop the starting timer. This means something bad happened when ending a game, reload the plugin to continue without problems", this);
         }
-        BingoPlayerSender.sendMessage(timer.getTimeDisplayMessage(false), session);
+        BingoPlayerSender.sendMessage(timer.getTimeDisplayMessage(false), session.worldAudience());
         timer.stop();
 
         if (!config.getOptionValue(BingoOptions.KEEP_SCOREBOARD_VISIBLE)) {
             scoreboard.setup(settings);
-			session.getGameManager().getRuntime().gameDisplay().update(scoreboard);
+            session.gameDisplay.update(scoreboard);
         }
 
         getTeamManager().getParticipants().forEach(p -> {
@@ -376,7 +386,7 @@ public class BingoGame implements GamePhase
             finishLine(team);
             return;
         }
-        BingoMessage.BINGO.sendToAudience(session, team.getColoredName());
+        BingoMessage.BINGO.sendToAudience(session.worldAudience(), team.getColoredName());
         end(team);
     }
 
@@ -392,7 +402,7 @@ public class BingoGame implements GamePhase
         if (!finishes.record(team)) {
             return;
         }
-        BingoMessage.BINGO_FINISH.sendToAudience(session, team.getColoredName(),
+        BingoMessage.BINGO_FINISH.sendToAudience(session.worldAudience(), team.getColoredName(),
                 Component.text(finishes.teams().size()), Component.text(finishes.target()),
                 BingoMessage.bingoLines(settings.bingoLinesToWin()));
         for (BingoParticipant member : team.getMembers()) {
@@ -412,7 +422,7 @@ public class BingoGame implements GamePhase
         var winners = finishes.teams().sequencedKeySet();
         Component names = Component.join(JoinConfiguration.commas(true),
                 winners.stream().map(BingoTeam::getColoredName).toList());
-        BingoMessage.BINGO_WINNERS.sendToAudience(session, names);
+        BingoMessage.BINGO_WINNERS.sendToAudience(session.worldAudience(), names);
         end(winners.getFirst());
     }
 
@@ -460,7 +470,7 @@ public class BingoGame implements GamePhase
     }
 
     public void startDeathMatch(int seconds) {
-        BingoMessage.DEATHMATCH_START.sendToAudience(session);
+        BingoMessage.DEATHMATCH_START.sendToAudience(session.worldAudience());
 
         playSound(BingoSound.DEATHMATCH_INITIATED.sound());
         startDeathMatchRecurse(seconds);
@@ -660,17 +670,18 @@ public class BingoGame implements GamePhase
             return;
         }
 
-        BingoMessage.COMPLETED.sendToAudience(session, NamedTextColor.AQUA,
+        var audience = session.worldAudience();
+        BingoMessage.COMPLETED.sendToAudience(audience, NamedTextColor.AQUA,
                 task.data().getName(),
                 participant.getDisplayName().color(team.getColor()).decorate(TextDecoration.BOLD),
                 timeString.color(NamedTextColor.WHITE));
 
-        playSound(BingoSound.TASK_COMPLETED.sound());
+        audience.playSound(BingoSound.TASK_COMPLETED.sound());
 
         displayBonusTime = 4;
 
         scoreboard.updateTeamScores();
-		session.getGameManager().getRuntime().gameDisplay().update(scoreboard);
+        session.gameDisplay.update(scoreboard);
 
 		teamManager.getParticipants().forEach(a -> {
 			if (a.sessionPlayer().isEmpty()) {

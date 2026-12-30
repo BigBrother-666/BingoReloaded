@@ -78,7 +78,7 @@ public class LockoutTaskCard extends TaskCard
         if (team.outOfTheGame) {
             return;
         }
-        BingoMessage.DROPPED.sendToAudience(session, team.getColoredName());
+        BingoMessage.DROPPED.sendToAudience(session.worldAudience(), team.getColoredName());
         team.outOfTheGame = true;
         for (GameTask task : getTasks()) {
             if (task.isCompletedByTeam(team)) {
