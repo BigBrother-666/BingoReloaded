@@ -95,7 +95,7 @@ public class BingoAction extends ActionTree {
 				return ActionResult.IGNORED;
 			}
 
-			if (!(session.phase() instanceof PregameLobby) && session.canLeaveGame(player)) {
+			if (session.canLeaveGame(player)) {
 				return session.leaveGame(player) ? ActionResult.SUCCESS : ActionResult.ERROR_REPORTED;
 			}
 			return session.leaveTeam(player) ? ActionResult.SUCCESS : ActionResult.IGNORED;
