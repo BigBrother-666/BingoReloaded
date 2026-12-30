@@ -192,6 +192,21 @@ menu:
           - Elytres (Solidité X) \n
           - Bottes en cuir"
     custom: "Sur mesure"
+    custom_1:
+      name: ""
+      desc: ""
+    custom_2:
+      name: ""
+      desc: ""
+    custom_3:
+      name: ""
+      desc: ""
+    custom_4:
+      name: ""
+      desc: ""
+    custom_5:
+      name: ""
+      desc: ""
   leaderboard:
     title: "Classement Bingo"
     prompt: "Voir le classement"

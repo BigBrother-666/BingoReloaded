@@ -162,7 +162,7 @@ public class VoteMenu extends BasicMenu {
 
 			BiConsumer<PlayerKit, Integer> addCustomKit = (kit, slot) -> {
 				kitOptions.addAction(new ItemTemplate(slot, ItemTypePaper.of(Material.GRAY_DYE),
-						kit.getDisplayName()).setGlowing(true), (args) -> {
+						kit.getDisplayName(), kit.getCustomDescription()).setGlowing(true), (args) -> {
 					PlayerHandle player = args.player();
 					lobby.voteKit(kit.configName, player);
 					kitOptions.close(player);

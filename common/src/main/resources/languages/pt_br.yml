@@ -192,6 +192,21 @@ menu:
           - Élitro (Durabilidade X) \n
           - Botas de Couro'"
     custom: "Custom"
+    custom_1:
+      name: ""
+      desc: ""
+    custom_2:
+      name: ""
+      desc: ""
+    custom_3:
+      name: ""
+      desc: ""
+    custom_4:
+      name: ""
+      desc: ""
+    custom_5:
+      name: ""
+      desc: ""
   leaderboard:
     title: "Ranking de Bingo"
     prompt: "Ver ranking"

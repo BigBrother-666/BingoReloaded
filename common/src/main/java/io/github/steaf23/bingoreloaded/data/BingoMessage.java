@@ -168,6 +168,16 @@ public enum BingoMessage
     KIT_RELOADED_NAME("menu.kits.reloaded.name"),
     KIT_RELOADED_DESC("menu.kits.reloaded.desc"),
     KIT_CUSTOM_NAME("menu.kits.custom"),
+    KIT_CUSTOM_1_NAME("menu.kits.custom_1.name", true),
+    KIT_CUSTOM_1_DESC("menu.kits.custom_1.desc", true),
+    KIT_CUSTOM_2_NAME("menu.kits.custom_2.name", true),
+    KIT_CUSTOM_2_DESC("menu.kits.custom_2.desc", true),
+    KIT_CUSTOM_3_NAME("menu.kits.custom_3.name", true),
+    KIT_CUSTOM_3_DESC("menu.kits.custom_3.desc", true),
+    KIT_CUSTOM_4_NAME("menu.kits.custom_4.name", true),
+    KIT_CUSTOM_4_DESC("menu.kits.custom_4.desc", true),
+    KIT_CUSTOM_5_NAME("menu.kits.custom_5.name", true),
+    KIT_CUSTOM_5_DESC("menu.kits.custom_5.desc", true),
     CARD_ITEM_NAME("items.card.name"),
     CARD_ITEM_DESC("items.card.desc"),
     WAND_ITEM_NAME("items.wand.name"),
@@ -199,6 +209,7 @@ public enum BingoMessage
     ;
 
     private final String key;
+    private final boolean optional;
     private String translation;
 
     private static final Pattern HEX_PATTERN = Pattern.compile("\\{#[a-fA-F0-9]{6}}");
@@ -211,8 +222,13 @@ public enum BingoMessage
     private static final Map<String, Component> cachedPhrases = new HashMap<>();
 
     BingoMessage(String key) {
+        this(key, false);
+    }
+
+    BingoMessage(String key, boolean optional) {
         this.key = key;
-        this.translation = key;
+        this.optional = optional;
+        this.translation = optional ? "" : key;
     }
 
 	public static void setMessagePreParser(@NotNull BingoMessagePreParser preParser) {
@@ -223,11 +239,16 @@ public enum BingoMessage
         DataAccessor text = language.selectedLanguage();
         DataAccessor fallbackText = language.backupLanguage();
         for (BingoMessage value : BingoMessage.values()) {
+            if (value.optional) {
+                value.translation = text.getString(value.key, "");
+                continue;
+            }
             if (!text.contains(value.key)) {
                 ConsoleMessenger.log(ComponentUtils.MINI_BUILDER.deserialize("The message '<yellow>" + value.key + "</yellow>' in translation file <blue>" + text.getLocation() + text.getFileExtension() + "</blue> has no translation, using fallback (<green>English</green>)"));
             }
             value.translation = text.getString(value.key, fallbackText.getString(value.key, value.translation));
         }
+        cachedPhrases.clear();
     }
 
     public static Component bingoLines(int lines) {

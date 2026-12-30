@@ -1,13 +1,11 @@
 package io.github.steaf23.bingoreloaded.gui.inventory;
 
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
-import io.github.steaf23.bingoreloaded.data.CustomKitData;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
 import io.github.steaf23.bingoreloaded.lib.api.MenuBoard;
 import io.github.steaf23.bingoreloaded.lib.api.item.ItemTypePaper;
 import io.github.steaf23.bingoreloaded.lib.inventory.BasicMenu;
 import io.github.steaf23.bingoreloaded.lib.item.ItemTemplate;
-import io.github.steaf23.bingoreloaded.settings.CustomKit;
 import io.github.steaf23.bingoreloaded.settings.PlayerKit;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -58,13 +56,15 @@ public class KitOptionsMenu extends BasicMenu
         });
 
         int kitIdx = 0;
-        CustomKitData customKitData = new CustomKitData();
         for (PlayerKit kit : PlayerKit.customKits()) {
-            CustomKit customkit = customKitData.getCustomKit(kit);
-            if (customkit != null) {
+            if (kit.isValid()) {
+                Component[] description = kit.getCustomDescription();
+                if (description.length == 0) {
+                    description = new Component[]{Component.text("Custom kit", NamedTextColor.DARK_GRAY)};
+                }
                 addAction(new ItemTemplate(kitIdx * 2, 3, ItemTypePaper.of(Material.WHITE_CONCRETE),
-                        customkit.name(), Component.text("Custom kit").color(NamedTextColor.DARK_GRAY)), args -> {
-                    setKit(PlayerKit.fromConfig(kit.configName));
+                        kit.getDisplayName(), description), args -> {
+                    setKit(kit);
                     close(args.player());
                 });
             } else {
@@ -72,7 +72,7 @@ public class KitOptionsMenu extends BasicMenu
                 addItem(new ItemTemplate(kitIdx * 2, 3, ItemTypePaper.of(Material.GRAY_CONCRETE),
                         Component.text("Custom Kit Slot " + kitNr).color(NamedTextColor.GRAY),
                         Component.text("Create a custom kit from your inventory using "),
-                        Component.text("/bingo kit add " + kitNr + " <name>!").color(NamedTextColor.RED).decorate(TextDecoration.ITALIC)));
+                        Component.text("/bingo kit add " + kitNr + " [name]").color(NamedTextColor.RED).decorate(TextDecoration.ITALIC)));
             }
             kitIdx++;
         }

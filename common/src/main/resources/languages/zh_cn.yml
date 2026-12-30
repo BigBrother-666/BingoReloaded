@@ -192,6 +192,21 @@ menu:
           - 鞘翅 (耐久 X) \n
           - 皮革靴子"
     custom: "自定义"
+    custom_1:
+      name: ""
+      desc: ""
+    custom_2:
+      name: ""
+      desc: ""
+    custom_3:
+      name: ""
+      desc: ""
+    custom_4:
+      name: ""
+      desc: ""
+    custom_5:
+      name: ""
+      desc: ""
   leaderboard:
     title: "宾果排行榜"
     prompt: "查看排行榜"

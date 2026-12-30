@@ -25,11 +25,11 @@ public enum PlayerKit
     NORMAL("normal", BingoMessage.KIT_NORMAL_NAME.asPhrase(), EnumSet.of(EffectOptionFlags.SPEED, EffectOptionFlags.NO_FALL_DAMAGE)),
     OVERPOWERED("overpowered", BingoMessage.KIT_OVERPOWERED_NAME.asPhrase(), EnumSet.allOf(EffectOptionFlags.class)),
     RELOADED("reloaded", BingoMessage.KIT_RELOADED_NAME.asPhrase(), EnumSet.allOf(EffectOptionFlags.class)),
-    CUSTOM_1("custom_1", Component.text("CUSTOM 1"), EnumSet.noneOf(EffectOptionFlags.class)),
-    CUSTOM_2("custom_2", Component.text("CUSTOM 2"), EnumSet.noneOf(EffectOptionFlags.class)),
-    CUSTOM_3("custom_3", Component.text("CUSTOM 3"), EnumSet.noneOf(EffectOptionFlags.class)),
-    CUSTOM_4("custom_4", Component.text("CUSTOM 4"), EnumSet.noneOf(EffectOptionFlags.class)),
-    CUSTOM_5("custom_5", Component.text("CUSTOM 5"), EnumSet.noneOf(EffectOptionFlags.class)),
+    CUSTOM_1(1, BingoMessage.KIT_CUSTOM_1_NAME, BingoMessage.KIT_CUSTOM_1_DESC),
+    CUSTOM_2(2, BingoMessage.KIT_CUSTOM_2_NAME, BingoMessage.KIT_CUSTOM_2_DESC),
+    CUSTOM_3(3, BingoMessage.KIT_CUSTOM_3_NAME, BingoMessage.KIT_CUSTOM_3_DESC),
+    CUSTOM_4(4, BingoMessage.KIT_CUSTOM_4_NAME, BingoMessage.KIT_CUSTOM_4_DESC),
+    CUSTOM_5(5, BingoMessage.KIT_CUSTOM_5_NAME, BingoMessage.KIT_CUSTOM_5_DESC),
     ;
 
 	public static final Key WAND_COOLDOWN_GROUP = BingoReloaded.resourceKey("wand_cooldown");
@@ -71,6 +71,8 @@ public enum PlayerKit
 
     public final String configName;
     private final Component displayName;
+    private final @Nullable BingoMessage customName;
+    private final @Nullable BingoMessage customDescription;
     public final EnumSet<EffectOptionFlags> defaultEffects;
     private static DefaultKitData DEFAULT_KIT_DATA = null;
     private static CustomKitData CUSTOM_KIT_DATA = null;
@@ -79,7 +81,18 @@ public enum PlayerKit
     {
         this.configName = configName;
         this.displayName = displayName;
+        this.customName = null;
+        this.customDescription = null;
         this.defaultEffects = defaultEffects;
+    }
+
+    PlayerKit(int slot, BingoMessage customName, BingoMessage customDescription)
+    {
+        this.configName = "custom_" + slot;
+        this.displayName = Component.text("Custom " + slot);
+        this.customName = customName;
+        this.customDescription = customDescription;
+        this.defaultEffects = EnumSet.noneOf(EffectOptionFlags.class);
     }
 
     private DefaultKitData getDefaultKitData() {
@@ -99,10 +112,24 @@ public enum PlayerKit
     }
 
     public Component getDisplayName() {
-        if (isCustomKit()) {
-            return getCustomKitData().getCustomKit(this).name();
+        if (customName != null) {
+            if (!customName.rawTranslation().isBlank()) {
+                return customName.asPhrase();
+            }
+
+            CustomKit kit = getCustomKitData().getCustomKit(this);
+            if (kit != null && !kit.name().equals(Component.empty())) {
+                return kit.name();
+            }
         }
         return displayName;
+    }
+
+    public Component[] getCustomDescription() {
+        if (customDescription == null || customDescription.rawTranslation().isBlank()) {
+            return new Component[0];
+        }
+        return customDescription.asMultiline();
     }
 
     public List<SerializableItem> getItems(TextColor teamColor, ServerSoftware server)

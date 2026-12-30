@@ -312,11 +312,6 @@ public class BingoAction extends ActionTree {
 				return ActionResult.INCORRECT_USE;
 			}
 
-			if (args.length < 2) {
-				BingoPlayerSender.sendMessage(Component.text("Please specify a kit name for slot " + args[0]).color(NamedTextColor.RED), getLastUser());
-				return ActionResult.INCORRECT_USE;
-			}
-
 			if (!(getLastUser() instanceof PlayerHandle player)) {
 				return ActionResult.IGNORED;
 			}
@@ -324,7 +319,7 @@ public class BingoAction extends ActionTree {
 			return ActionResult.SUCCESS;
 		})
 				.addTabCompletion(args -> List.of("1", "2", "3", "4", "5"))
-				.addUsage("<slot> <name>");
+				.addUsage("<slot> [name]");
 
 
 		ActionTree removeKitAction = new ActionTree("remove", (args) -> removePlayerKit(args[0]))
@@ -423,15 +418,16 @@ public class BingoAction extends ActionTree {
 		}
 
 		CustomKitData data = new CustomKitData();
-		if (!data.assignCustomKit(ComponentUtils.MINI_BUILDER.deserialize(kitName), kit, fromPlayerInventory)) {
-			Component message = ComponentUtils.MINI_BUILDER
-					.deserialize("<red>Cannot add custom kit " + kitName + " to slot " + slot + ", this slot already contains kit ")
-					.append(data.getCustomKit(kit).name())
+		Component savedName = kitName.isBlank() ? Component.empty() : ComponentUtils.MINI_BUILDER.deserialize(kitName);
+		if (!data.assignCustomKit(savedName, kit, fromPlayerInventory)) {
+			Component message = Component.text("Cannot add a custom kit to slot " + slot + ", this slot already contains kit ", NamedTextColor.RED)
+					.append(kit.getDisplayName())
 					.append(Component.text(". Remove it first!"));
 			BingoPlayerSender.sendMessage(message, getLastUser());
 		} else {
-			Component message = ComponentUtils.MINI_BUILDER
-					.deserialize("<green>Created custom kit " + kitName + " in slot " + slot + " from your inventory");
+			Component message = Component.text("Created custom kit ", NamedTextColor.GREEN)
+					.append(kit.getDisplayName())
+					.append(Component.text(" in slot " + slot + " from your inventory"));
 			BingoPlayerSender.sendMessage(message, getLastUser());
 		}
 	}
@@ -459,10 +455,12 @@ public class BingoAction extends ActionTree {
 					.deserialize("<red>Cannot remove kit from slot " + slot + " because no custom kit is assigned to this slot");
 			BingoPlayerSender.sendMessage(message, getLastUser());
 		} else {
+			Component name = kit.getDisplayName();
 			data.removeCustomKit(kit);
 
-			Component message = ComponentUtils.MINI_BUILDER
-					.deserialize("<green>Removed custom kit " + ComponentUtils.MINI_BUILDER.serialize(customKit.name()) + " from slot " + slot);
+			Component message = Component.text("Removed custom kit ", NamedTextColor.GREEN)
+					.append(name)
+					.append(Component.text(" from slot " + slot));
 			BingoPlayerSender.sendMessage(message, getLastUser());
 		}
 
