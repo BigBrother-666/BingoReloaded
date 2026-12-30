@@ -16,6 +16,7 @@ import io.github.steaf23.bingoreloaded.api.TeamDisplay;
 import io.github.steaf23.bingoreloaded.api.TeamDisplayPaper;
 import io.github.steaf23.bingoreloaded.api.network.BingoClientManager;
 import io.github.steaf23.bingoreloaded.api.network.PaperClientManager;
+import io.github.steaf23.bingoreloaded.api.network.SpectatorTeleportListener;
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.DataUpdaterV3_5_0;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
@@ -101,6 +102,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	private BingoReloaded bingo;
 	private MenuBoard menuBoard;
 	private EventListenerPaper eventListener;
+	private SpectatorTeleportListener spectatorTeleports;
 	private TeamChatCommand teamChat;
 	private ScoreboardDisplay gameDisplay;
 	private final Set<ScoreboardDisplay> gameDisplays = Collections.newSetFromMap(new WeakHashMap<>());
@@ -175,6 +177,10 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 	@Override
 	public void onDisable() {
+		if (spectatorTeleports != null) {
+			PacketEvents.getAPI().getEventManager().unregisterListener(spectatorTeleports);
+			spectatorTeleports = null;
+		}
 		bingo.disable();
 	}
 
@@ -279,6 +285,13 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 			HandlerList.unregisterAll(eventListener);
 		}
 		eventListener = new EventListenerPaper(this, bingo.getGameManager().eventListener());
+		if (spectatorTeleports == null) {
+			spectatorTeleports = new SpectatorTeleportListener(world -> bingo.getGameManager().getSessionFromWorld(world) != null);
+			Bukkit.getPluginManager().registerEvents(spectatorTeleports, this);
+			PacketEvents.getAPI().getEventManager().registerListener(spectatorTeleports);
+		}
+		Bukkit.getOnlinePlayers().forEach(spectatorTeleports::updateWorld);
+
 		registerCommand(true, new AutoBingoAction(platform, bingo.getGameManager()));
 		registerCommand(true, new BingoConfigAction(config));
 		registerCommand(false, new BingoAction(bingo, config, bingo.getGameManager()));
