@@ -239,6 +239,8 @@ items:
   wand:
     name: "抬升法杖"
     desc: "右键传送到高处！ (& 按住shift以下降)"
+  rocket:
+    name: "无限烟花火箭"
   vote:
     name: "投票"
     desc: "点击为游戏选项投票"

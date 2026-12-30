@@ -54,6 +54,8 @@ public class ItemTemplate
 //    private final List<Function<ItemMeta, ItemMeta>> metaModifiers = new ArrayList<>(); REPLACE WITH COMPONENTS
     private Integer maxDamage = null;
     private Integer maxStackSize = null;
+    private Integer fireworkFlightDuration = null;
+    private float cooldownSeconds = 1;
     private int currentDamage = 0;
     private String customModelData = "";
     private ItemTemplate texturedVariant = null;
@@ -285,6 +287,15 @@ public class ItemTemplate
 		return cooldownGroup;
 	}
 
+    public ItemTemplate setCooldownSeconds(float seconds) {
+        cooldownSeconds = seconds;
+        return this;
+    }
+
+    public float getCooldownSeconds() {
+        return cooldownSeconds;
+    }
+
     /**
      * All added enchantments get added as unsafe enchantments to the built stack.
      */
@@ -336,6 +347,15 @@ public class ItemTemplate
     public ItemTemplate resetMaxStackSize() {
         maxStackSize = null;
         return this;
+    }
+
+    public ItemTemplate setFireworkFlightDuration(int duration) {
+        fireworkFlightDuration = duration;
+        return this;
+    }
+
+    public @Nullable Integer getFireworkFlightDuration() {
+        return fireworkFlightDuration;
     }
 
     public ItemTemplate setCustomModelData(String data) {
@@ -392,6 +412,8 @@ public class ItemTemplate
         copy.texturedVariant = texturedVariant == null ? null : texturedVariant.copy();
 		copy.cooldownGroup = cooldownGroup;
 		copy.maxStackSize = maxStackSize;
+        copy.fireworkFlightDuration = fireworkFlightDuration;
+        copy.cooldownSeconds = cooldownSeconds;
         copy.isDummy = isDummy;
         copy.customizers.putAll(customizers);
         return copy;

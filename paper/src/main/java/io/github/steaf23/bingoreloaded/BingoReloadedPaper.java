@@ -35,6 +35,8 @@ import io.github.steaf23.bingoreloaded.gui.inventory.card.HotswapGenericCardMenu
 import io.github.steaf23.bingoreloaded.gui.inventory.card.HotswapTexturedCardMenu;
 import io.github.steaf23.bingoreloaded.gui.inventory.card.TexturedCardMenu;
 import io.github.steaf23.bingoreloaded.gui.inventory.creator.BingoCreatorMenu;
+import io.github.steaf23.bingoreloaded.item.InfiniteFireworkRocket;
+import io.github.steaf23.bingoreloaded.item.InfiniteFireworkRocketListener;
 import io.github.steaf23.bingoreloaded.lib.action.ActionTree;
 import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.EntityType;
@@ -139,6 +141,8 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 		settingsDisplay = new ScoreboardDisplay("lobby");
 
 		bingo.enable();
+		Bukkit.getPluginManager().registerEvents(new InfiniteFireworkRocketListener(
+				player -> InfiniteFireworkRocket.canUse(bingo.getGameManager(), player)), this);
 
 		if (bingo.config().getOptionValue(BingoOptions.DISABLE_CLIENT_MOD)) {
 			this.clientManager = new BingoClientManager.DisabledClientManager();

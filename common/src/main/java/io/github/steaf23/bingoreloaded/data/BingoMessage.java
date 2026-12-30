@@ -188,6 +188,7 @@ public enum BingoMessage
     CARD_ITEM_DESC("items.card.desc"),
     WAND_ITEM_NAME("items.wand.name"),
     WAND_ITEM_DESC("items.wand.desc"),
+    ROCKET_ITEM_NAME("items.rocket.name"),
     VOTE_ITEM_NAME("items.vote.name"),
     VOTE_ITEM_DESC("items.vote.desc"),
     TEAM_ITEM_NAME("items.team.name"),

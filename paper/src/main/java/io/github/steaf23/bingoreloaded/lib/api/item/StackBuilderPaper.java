@@ -6,6 +6,7 @@ import io.github.steaf23.bingoreloaded.lib.util.PDCHelper;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.CustomModelData;
 import io.papermc.paper.datacomponent.item.DyedItemColor;
+import io.papermc.paper.datacomponent.item.Fireworks;
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
@@ -54,6 +55,9 @@ public class StackBuilderPaper implements StackBuilder {
 			stack.setData(DataComponentTypes.CUSTOM_NAME, template.getName().colorIfAbsent(NamedTextColor.WHITE).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
 		}
 		stack.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, template.isGlowing());
+		if (template.getFireworkFlightDuration() != null) {
+			stack.setData(DataComponentTypes.FIREWORKS, Fireworks.fireworks(List.of(), template.getFireworkFlightDuration()));
+		}
 		stack.setData(DataComponentTypes.LORE, ItemLore.lore(descriptionList));
 
 		var maxDamage = template.getMaxDamage();
@@ -99,7 +103,9 @@ public class StackBuilderPaper implements StackBuilder {
 			stack.setData(DataComponentTypes.DYED_COLOR, DyedItemColor.dyedItemColor(Color.fromRGB(template.getLeatherColor().value())));
 		}
 
-		stack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(1).cooldownGroup(template.getCooldownGroup()));
+		if (template.getCooldownSeconds() > 0) {
+			stack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(template.getCooldownSeconds()).cooldownGroup(template.getCooldownGroup()));
+		}
 
 		stack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addString(template.getCustomModelData()).build());
 

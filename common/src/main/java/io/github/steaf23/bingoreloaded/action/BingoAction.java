@@ -12,6 +12,7 @@ import io.github.steaf23.bingoreloaded.gameloop.GameManager;
 import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
 import io.github.steaf23.bingoreloaded.gameloop.phase.PregameLobby;
 import io.github.steaf23.bingoreloaded.item.GoUpWand;
+import io.github.steaf23.bingoreloaded.item.InfiniteFireworkRocket;
 import io.github.steaf23.bingoreloaded.lib.action.ActionResult;
 import io.github.steaf23.bingoreloaded.lib.action.ActionTree;
 import io.github.steaf23.bingoreloaded.lib.api.ActionUser;
@@ -331,7 +332,7 @@ public class BingoAction extends ActionTree {
 			}
 			return giveUserBingoItem(player, args[0]);
 		})
-				.addTabCompletion(args -> List.of("wand", "card"))
+				.addTabCompletion(args -> List.of("wand", "card", "rocket"))
 				.addUsage("<item_name>");
 
 
@@ -474,6 +475,10 @@ public class BingoAction extends ActionTree {
 		return switch (itemName) {
 			case "wand" -> {
 				player.inventory().addItem(session.items().createStack(GoUpWand.ID));
+				yield ActionResult.SUCCESS;
+			}
+			case "rocket" -> {
+				player.inventory().addItem(session.items().createStack(InfiniteFireworkRocket.ID));
 				yield ActionResult.SUCCESS;
 			}
 			case "card" -> {
