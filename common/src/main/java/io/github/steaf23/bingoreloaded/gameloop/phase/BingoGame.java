@@ -83,6 +83,7 @@ public class BingoGame implements GamePhase
     private final BingoConfigurationData config;
     private GameTimer timer;
     private CountdownTimer startingTimer;
+    private final GameStartMessages startMessages;
     private boolean gameStarted;
     private boolean ended;
     private final BingoFinishes finishes;
@@ -105,6 +106,7 @@ public class BingoGame implements GamePhase
 		this.session = session;
         this.config = config;
         this.teamManager = session.teamManager;
+        this.startMessages = new GameStartMessages(config, teamManager.getMaxTeamSize() > 1);
         this.finishes = new BingoFinishes(settings.mode(), config.getOptionValue(BingoOptions.BINGO_TEAMS_TO_FINISH),
                 Math.toIntExact(teamManager.getActiveTeams().getOnlineTeamCount()));
         this.scoreboard = session.gameInfoMenu;
@@ -223,6 +225,9 @@ public class BingoGame implements GamePhase
         // Countdown before the game actually starts
         startingTimer = new CountdownTimer(Math.max(1, config.getOptionValue(BingoOptions.STARTING_COUNTDOWN_TIME)), 6, 3, this::onStartingTimerFinished);
         startingTimer.addNotifier(time -> {
+            if (startMessages.isDue(time)) {
+                startMessages.sendCountdown(session.getPlayersInWorld(), participantIds(teamManager.getParticipants()));
+            }
             Component timeComponent = Component.text(time);
             if (time == 0) {
                 timeComponent = Component.text("GO").color(NamedTextColor.GREEN).decorate(TextDecoration.BOLD);
@@ -262,9 +267,18 @@ public class BingoGame implements GamePhase
         });
     }
 
-    static void setupViewers(Set<PlayerHandle> viewers, Set<BingoParticipant> participants, SharedDisplay display) {
+    public void sendSpectatorTips(PlayerHandle player) {
+        startMessages.sendSpectatorTips(player);
+    }
+
+    private static Set<UUID> participantIds(Set<BingoParticipant> participants) {
         Set<UUID> participantIds = new HashSet<>();
         participants.forEach(p -> participantIds.add(p.getId()));
+        return participantIds;
+    }
+
+    static void setupViewers(Set<PlayerHandle> viewers, Set<BingoParticipant> participants, SharedDisplay display) {
+        Set<UUID> participantIds = participantIds(participants);
         for (PlayerHandle player : viewers) {
             if (!participantIds.contains(player.uniqueId())) {
                 player.setGamemode(PlayerGamemode.SPECTATOR);

@@ -14,6 +14,24 @@ class BingoConfigurationDataTest {
     private final BingoConfigurationData config = new BingoConfigurationData(source);
 
     @Test
+    void reloadsStartMessagesIncludingEmptyListsAndZeroSeconds() {
+        assertTrue(config.getOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED));
+        assertEquals(9, config.getOptionValue(BingoOptions.GAME_START_MESSAGES_SECONDS));
+        source.setBoolean("gameStartMessages.enabled", false);
+        source.setInt("gameStartMessages.remainingSeconds", 0);
+        source.setList("gameStartMessages.participants", TagDataType.STRING, List.of("One", "Two"));
+        source.setList("gameStartMessages.spectators", TagDataType.STRING, List.of("Watch"));
+        assertTrue(config.reload().isEmpty());
+        assertFalse(config.getOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED));
+        assertEquals(0, config.getOptionValue(BingoOptions.GAME_START_MESSAGES_SECONDS));
+        assertEquals(List.of("One", "Two"), config.getOptionValue(BingoOptions.PARTICIPANT_START_MESSAGES));
+        assertEquals(List.of("Watch"), config.getOptionValue(BingoOptions.SPECTATOR_START_MESSAGES));
+        source.setList("gameStartMessages.spectators", TagDataType.STRING, List.of());
+        config.reload();
+        assertTrue(config.getOptionValue(BingoOptions.SPECTATOR_START_MESSAGES).isEmpty());
+    }
+
+    @Test
     void readsLineGoalAndFiltersVoteChoicesIndependently() {
         var goal = BingoOptions.BINGO_LINES_TO_WIN;
         assertEquals(1, config.getOptionValue(goal));

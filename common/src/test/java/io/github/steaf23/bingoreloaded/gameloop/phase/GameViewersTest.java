@@ -1,15 +1,20 @@
 package io.github.steaf23.bingoreloaded.gameloop.phase;
 
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
+import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
+import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.data.world.WorldGroup;
 import io.github.steaf23.bingoreloaded.lib.api.PlayerGamemode;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
+import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataAccessor;
 import io.github.steaf23.bingoreloaded.player.VirtualBingoPlayer;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.InvocationHandler;
@@ -27,6 +32,7 @@ class GameViewersTest {
     private final Map<UUID, List<PlayerHandle>> online = new HashMap<>();
     private final List<UUID> worldReads = new ArrayList<>();
     private final List<UUID> messages = new ArrayList<>();
+    private final Map<UUID, List<Component>> received = new HashMap<>();
     private final List<UUID> spectators = new ArrayList<>();
     private final ServerSoftware server = proxy(ServerSoftware.class, (p, method, args) -> {
         if (!method.getName().equals("getWorld")) throw new AssertionError(method);
@@ -77,11 +83,82 @@ class GameViewersTest {
         assertEquals(List.of(player.uniqueId()), messages);
     }
 
+    @Test
+    void countdownUsesCurrentRolesAndLeaveSendsOnlyTheSpectatorLines() {
+        var config = new BingoConfigurationData(new TagDataAccessor(null, "config", false));
+        config.setOptionValue(BingoOptions.GAME_START_MESSAGES_SECONDS, 5);
+        config.setOptionValue(BingoOptions.PARTICIPANT_START_MESSAGES, List.of(
+                "<green><click:run_command:'/bingo view'>View</click></green>", "[teams]Team"));
+        config.setOptionValue(BingoOptions.SPECTATOR_START_MESSAGES, List.of("Watch", "[viewCards]Cards"));
+        var tips = new GameStartMessages(config, true);
+        var participant = player();
+        var watcher = player();
+        var leftEarly = player();
+        assertFalse(tips.isDue(6));
+        tips.sendSpectatorTips(leftEarly);
+        assertEquals(List.of(leftEarly.uniqueId(), leftEarly.uniqueId()), messages);
+
+        assertTrue(tips.isDue(5));
+        tips.sendCountdown(Set.of(participant, watcher, leftEarly), Set.of(participant.uniqueId()));
+        assertFalse(tips.isDue(4));
+        assertEquals(List.of(Component.text("View", NamedTextColor.GREEN).clickEvent(ClickEvent.runCommand("/bingo view")),
+                Component.text("Team")), received.get(participant.uniqueId()));
+        var watching = List.of(Component.text("Watch"), Component.text("Cards"));
+        assertEquals(watching, received.get(watcher.uniqueId()));
+        assertEquals(watching, received.get(leftEarly.uniqueId()));
+
+        config.setOptionValue(BingoOptions.SPECTATOR_START_MESSAGES, List.of("Updated"));
+        tips.sendSpectatorTips(participant);
+        assertEquals(Component.text("Updated"), received.get(participant.uniqueId()).getLast());
+        assertEquals(7, messages.size());
+    }
+
+    @Test
+    void zeroSecondsSendsAtGoAndAnInvalidFormatDoesNotStopTheCountdown() {
+        var config = new BingoConfigurationData(new TagDataAccessor(null, "config", false));
+        config.setOptionValue(BingoOptions.GAME_START_MESSAGES_SECONDS, 0);
+        config.setOptionValue(BingoOptions.ENABLE_TEAM_CHAT, false);
+        config.setOptionValue(BingoOptions.CONFIGURATION, BingoOptions.PluginConfiguration.MULTIPLE);
+        config.setOptionValue(BingoOptions.PARTICIPANT_START_MESSAGES, List.of("§cLegacy", "[teamChat]Chat", "[teams]TP"));
+        config.setOptionValue(BingoOptions.SPECTATOR_START_MESSAGES, List.of("[multiple]Leave"));
+        var tips = new GameStartMessages(config, true);
+        var participant = player();
+        var watcher = player();
+        assertFalse(tips.isDue(1));
+        assertTrue(tips.isDue(0));
+        tips.sendCountdown(Set.of(participant, watcher), Set.of(participant.uniqueId()));
+        assertEquals(List.of(Component.text("§cLegacy"), Component.text("TP")), received.get(participant.uniqueId()));
+        assertEquals(List.of(Component.text("Leave")), received.get(watcher.uniqueId()));
+    }
+
+    @Test
+    void shortCountdownRespectsDisabledFeaturesAndTheMasterSwitch() {
+        var config = new BingoConfigurationData(new TagDataAccessor(null, "config", false));
+        config.setOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED, false);
+        config.setOptionValue(BingoOptions.ALLOW_VIEWING_ALL_CARDS, false);
+        config.setOptionValue(BingoOptions.PARTICIPANT_START_MESSAGES, List.of("[teams]TP", "[teamChat]Chat"));
+        config.setOptionValue(BingoOptions.SPECTATOR_START_MESSAGES, List.of("[multiple]Leave", "[viewCards]Cards", "[Bingo] Watch"));
+        var tips = new GameStartMessages(config, false);
+        var participant = player();
+        var watcher = player();
+        assertFalse(tips.isDue(3));
+        tips.sendSpectatorTips(watcher);
+        assertTrue(messages.isEmpty());
+
+        config.setOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED, true);
+        assertTrue(tips.isDue(3));
+        tips.sendCountdown(Set.of(participant, watcher), Set.of(participant.uniqueId()));
+        assertEquals(List.of(watcher.uniqueId()), messages);
+        assertEquals(List.of(Component.text("[Bingo] Watch")), received.get(watcher.uniqueId()));
+        assertFalse(tips.isDue(0));
+    }
+
     private PlayerHandle player() {
         UUID id = UUID.randomUUID();
         Audience recipient = new Audience() {
             @Override public void sendMessage(Component message) {
                 messages.add(id);
+                received.computeIfAbsent(id, ignored -> new ArrayList<>()).add(message);
             }
         };
         return proxy(PlayerHandle.class, (p, method, args) -> switch (method.getName()) {
@@ -89,7 +166,7 @@ class GameViewersTest {
             case "hashCode" -> id.hashCode();
             case "equals" -> p == args[0];
             case "audiences" -> List.of(recipient);
-            case "forEachAudience" -> InvocationHandler.invokeDefault(p, method, args);
+            case "forEachAudience", "sendMessage" -> InvocationHandler.invokeDefault(p, method, args);
             case "setGamemode" -> {
                 assertEquals(PlayerGamemode.SPECTATOR, args[0]);
                 spectators.add(id);

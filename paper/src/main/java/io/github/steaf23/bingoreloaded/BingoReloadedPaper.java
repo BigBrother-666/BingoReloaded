@@ -86,6 +86,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -212,7 +213,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 		saveDefaultConfig();
 
 		// load default config
-		YamlConfiguration defaultConfigFull = YamlConfiguration.loadConfiguration(new InputStreamReader(this.getResource("config.yml")));
+		YamlConfiguration defaultConfigFull = YamlConfiguration.loadConfiguration(new InputStreamReader(this.getResource("config.yml"), StandardCharsets.UTF_8));
 
 		// load current user config to copy values from
 		FileConfiguration userConfig = getConfig();
@@ -230,6 +231,8 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 		try {
 			defaultConfigFull.save(new File(getDataFolder(), "config.yml"));
+			// Make newly added lists available on the first startup after an upgrade.
+			reloadConfig();
 		} catch (IOException e) {
 			ConsoleMessenger.bug("Could not update config.yml to new version", this);
 		}

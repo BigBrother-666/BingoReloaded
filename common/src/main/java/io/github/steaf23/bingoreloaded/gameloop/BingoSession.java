@@ -239,19 +239,18 @@ public class BingoSession implements ForwardingAudience
     }
 
     public boolean leaveTeam(PlayerHandle player) {
-        boolean running = isRunning();
-        boolean voting = phase instanceof PregameLobby;
         BingoParticipant participant = teamManager.getPlayerAsParticipant(player);
-        if (!running && !voting) {
+        if (!isRunning() && !(phase instanceof PregameLobby)) {
             return teamManager.removeMemberFromTeam(participant);
         }
         if (!teamManager.removeMemberFromTeamWithoutMessage(participant)) {
             return false;
         }
 
-        if (running) {
+        if (phase instanceof BingoGame game) {
             player.setGamemode(PlayerGamemode.SPECTATOR);
             broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
+            game.sendSpectatorTips(player);
         } else {
             broadcastPlayerStatus(BingoMessage.PLAYER_WILL_SPECTATE, player);
         }
