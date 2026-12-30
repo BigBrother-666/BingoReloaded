@@ -10,6 +10,25 @@ command:
   bingo:
     tp_unavailable: "そのプレイヤーにはテレポートできません。試合中に Tab キーを押すと、テレポートできるプレイヤーが表示されます。"
     no_deathmatch: "ゲーム中ではないため、デスマッチを開始できません！"
+# Each line supports MiniMessage. Use [] to disable tips for one role.
+# Players who leave their team get spectator tips immediately, only once during the countdown.
+# Optional prefixes: [teams] team play, [teamChat] team play with chat enabled,
+# [viewCards] spectators can view all cards, [multiple] MULTIPLE mode.
+gameStartMessages:
+  enabled: true
+  # Send when this many seconds remain, at countdown start if shorter, or at GO for 0.
+  remainingSeconds: 9
+  participants:
+    - "<gold><bold>ビンゴ参加者向けガイド</bold></gold>"
+    - "<green><click:run_command:'/bingo view'><hover:show_text:'クリックしてカードを表示'>/bingo view</hover></click></green> 自分のチームのカードを開きます。タスクにカーソルを合わせると達成条件を確認できます。"
+    - "[teams]<green><click:suggest_command:'/bingo tp '>/bingo tp チームメイト名</click></green> チームメイトの場所にテレポートします。"
+    - "[teamChat]<green><click:run_command:'/btc'>/btc</click></green> チームチャットのオンとオフを切り替えます。"
+    - "<yellow>/bingo leave</yellow> 観戦に切り替えます。この試合には自分で再参加できません。"
+  spectators:
+    - "<gold><bold>ビンゴ観戦ガイド</bold></gold>"
+    - "<aqua><click:suggest_command:'/bingo tp '>/bingo tp プレイヤー名</click></aqua> この試合のプレイヤーの場所にテレポートします。"
+    - "[viewCards]<aqua><click:run_command:'/bingo view'><hover:show_text:'クリックしてチームを選択'>/bingo view</hover></click></aqua> 各チームのカードと進捗を確認できます。"
+    - "[multiple]<yellow>/bingo leave</yellow> 試合を退出してロビーに戻ります。"
 game:
   timer:
     duration: "ゲーム時間: {0}"

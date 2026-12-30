@@ -3,6 +3,7 @@ package io.github.steaf23.bingoreloaded.data;
 import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.data.core.DataAccessor;
+import io.github.steaf23.bingoreloaded.lib.data.core.tag.TagDataType;
 import io.github.steaf23.bingoreloaded.lib.util.ComponentUtils;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.lib.util.TinyCaps;
@@ -242,9 +243,29 @@ public enum BingoMessage
 		PRE_PARSER = preParser;
 	}
 
+    public record StartMessages(boolean enabled, int remainingSeconds, List<String> participants, List<String> spectators) {}
+
+    private static StartMessages startMessages = new StartMessages(false, 9, List.of(), List.of());
+
+    public static StartMessages gameStartMessages() {
+        return startMessages;
+    }
+
+    private static List<String> messageLines(DataAccessor text, DataAccessor fallback, String key) {
+        // An explicit empty list disables tips for that audience.
+        var source = text.contains(key) ? text : fallback;
+        List<?> lines = source.getList(key, TagDataType.STRING);
+        return lines.stream().filter(String.class::isInstance).map(String.class::cast).toList();
+    }
+
     public static void setLanguage(BingoReloadedRuntime.LanguageData language) {
         DataAccessor text = language.selectedLanguage();
         DataAccessor fallbackText = language.backupLanguage();
+        startMessages = new StartMessages(
+                text.getBoolean("gameStartMessages.enabled", fallbackText.getBoolean("gameStartMessages.enabled", true)),
+                Math.max(0, text.getInt("gameStartMessages.remainingSeconds", fallbackText.getInt("gameStartMessages.remainingSeconds", 9))),
+                messageLines(text, fallbackText, "gameStartMessages.participants"),
+                messageLines(text, fallbackText, "gameStartMessages.spectators"));
         for (BingoMessage value : BingoMessage.values()) {
             if (value.optional) {
                 value.translation = text.getString(value.key, "");

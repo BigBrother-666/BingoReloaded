@@ -106,10 +106,6 @@ public class BingoConfigurationData
             });
         });
         setOptionValueForce(BingoOptions.STARTING_COUNTDOWN_TIME, name -> config.getInt(name, 10));
-        setOptionValueForce(BingoOptions.GAME_START_MESSAGES_ENABLED, name -> config.getBoolean(name, true));
-        setOptionValueForce(BingoOptions.GAME_START_MESSAGES_SECONDS, name -> Math.max(0, config.getInt(name, 9)));
-        setOptionValueForce(BingoOptions.PARTICIPANT_START_MESSAGES, this::messageLines);
-        setOptionValueForce(BingoOptions.SPECTATOR_START_MESSAGES, this::messageLines);
         setOptionValueForce(BingoOptions.TELEPORT_MAX_DISTANCE, name -> config.getInt(name, 1000000));
         setOptionValueForce(BingoOptions.PLAYER_TELEPORT_STRATEGY, name -> BingoOptions.PlayerTeleportStrategy.valueOf(config.getString(name, "ALL")));
         setOptionValueForce(BingoOptions.TELEPORT_AFTER_DEATH, name -> config.getBoolean(name, true));
@@ -146,14 +142,6 @@ public class BingoConfigurationData
         setOptionValueForce(BingoOptions.CLEAR_DEFAULT_WORLDS, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.RESET_WORLDS_AFTER_GAME, name -> config.getBoolean(name, false));
         setOptionValueForce(BingoOptions.CUSTOM_WORLD_GENERATION, name -> config.getString(name, "null"));
-    }
-
-    private List<String> messageLines(String name) {
-        List<String> lines = config.getList(name, TagDataType.STRING);
-        if (!lines.stream().allMatch(String.class::isInstance)) {
-            throw new IllegalArgumentException("Expected a list of MiniMessage strings");
-        }
-        return List.copyOf(lines);
     }
 
     /**

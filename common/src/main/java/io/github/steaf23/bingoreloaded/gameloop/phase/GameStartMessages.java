@@ -1,5 +1,6 @@
 package io.github.steaf23.bingoreloaded.gameloop.phase;
 
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
@@ -25,14 +26,15 @@ final class GameStartMessages {
     }
 
     boolean isDue(long remaining) {
-        return !sent && config.getOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED)
-                && remaining <= config.getOptionValue(BingoOptions.GAME_START_MESSAGES_SECONDS);
+        var messages = BingoMessage.gameStartMessages();
+        return !sent && messages.enabled() && remaining <= messages.remainingSeconds();
     }
 
     void sendCountdown(Set<PlayerHandle> viewers, Set<UUID> participants) {
+        var messages = BingoMessage.gameStartMessages();
         sent = true;
-        var playing = render(config.getOptionValue(BingoOptions.PARTICIPANT_START_MESSAGES));
-        var watching = render(config.getOptionValue(BingoOptions.SPECTATOR_START_MESSAGES));
+        var playing = render(messages.participants());
+        var watching = render(messages.spectators());
         for (PlayerHandle viewer : viewers) {
             if (participants.contains(viewer.uniqueId())) {
                 playing.forEach(viewer::sendMessage);
@@ -44,8 +46,9 @@ final class GameStartMessages {
     }
 
     void sendSpectatorTips(PlayerHandle player) {
-        if (!config.getOptionValue(BingoOptions.GAME_START_MESSAGES_ENABLED)) return;
-        var lines = render(config.getOptionValue(BingoOptions.SPECTATOR_START_MESSAGES));
+        var messages = BingoMessage.gameStartMessages();
+        if (!messages.enabled()) return;
+        var lines = render(messages.spectators());
         lines.forEach(player::sendMessage);
         // A player can leave their team before the configured countdown second.
         if (!sent && !lines.isEmpty()) earlySpectators.add(player.uniqueId());

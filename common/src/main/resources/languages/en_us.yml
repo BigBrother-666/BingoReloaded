@@ -10,6 +10,25 @@ command:
     leave_return_failed: "Could not return you from the Bingo world."
     tp_unavailable: "Cannot teleport to that player. Press Tab during a game to see available players."
     no_deathmatch: "Cannot start a death match when there is no game active!" # DYNAMIC
+# Each line supports MiniMessage. Use [] to disable tips for one role.
+# Players who leave their team get spectator tips immediately, only once during the countdown.
+# Optional prefixes: [teams] team play, [teamChat] team play with chat enabled,
+# [viewCards] spectators can view all cards, [multiple] MULTIPLE mode.
+gameStartMessages:
+  enabled: true
+  # Send when this many seconds remain, at countdown start if shorter, or at GO for 0.
+  remainingSeconds: 9
+  participants:
+    - "<gold><bold>Bingo tips for players</bold></gold>"
+    - "<green><click:run_command:'/bingo view'><hover:show_text:'Click to view your card'>/bingo view</hover></click></green> Open your team’s card. Hover over a task to see its requirements."
+    - "[teams]<green><click:suggest_command:'/bingo tp '>/bingo tp teammate</click></green> Teleport to a teammate."
+    - "[teamChat]<green><click:run_command:'/btc'>/btc</click></green> Toggle team chat."
+    - "<yellow>/bingo leave</yellow> Become a spectator. You cannot rejoin this round on your own."
+  spectators:
+    - "<gold><bold>Bingo tips for spectators</bold></gold>"
+    - "<aqua><click:suggest_command:'/bingo tp '>/bingo tp player</click></aqua> Teleport to a player in this game."
+    - "[viewCards]<aqua><click:run_command:'/bingo view'><hover:show_text:'Click to choose a team'>/bingo view</hover></click></aqua> View each team’s card and progress."
+    - "[multiple]<yellow>/bingo leave</yellow> Leave this game and return to the lobby."
 game:
   timer:
     duration: "Game duration: {0}" # 0: total game time duration

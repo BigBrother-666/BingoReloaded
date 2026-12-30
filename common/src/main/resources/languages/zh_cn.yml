@@ -11,6 +11,25 @@ command:
     leave_return_failed: "暂时无法离开 Bingo 比赛世界。"
     tp_unavailable: "无法传送到该玩家。请在比赛中按 Tab 查看可传送的玩家。"
     no_deathmatch: "非游戏期间无法启动死亡竞赛！"
+# 开场提示仅发给本场玩家。每行支持 MiniMessage，列表设为 [] 可关闭对应身份的提示。
+# 参赛者使用 /bingo leave 转为旁观时立即收到旁观提示，倒计时内不会重复发送。
+# 可选行首标记：[teams] 多人队伍，[teamChat] 多人队伍且启用队聊，
+# [viewCards] 允许旁观者查看任务卡，[multiple] 多世界模式。无标记的行始终显示。
+gameStartMessages:
+  enabled: true
+  # 剩余多少秒时发送。大于倒计时长度时在倒计时开始时发送，0 表示在 GO 时发送。
+  remainingSeconds: 9
+  participants:
+    - "<gold><bold>Bingo 参赛提示</bold></gold>"
+    - "<green><click:run_command:'/bingo view'><hover:show_text:'点击查看任务卡'>/bingo view</hover></click></green> 查看本队任务卡，悬停在任务上查看要求。"
+    - "[teams]<green><click:suggest_command:'/bingo tp '>/bingo tp 队友名</click></green> 传送到队友身边。"
+    - "[teamChat]<green><click:run_command:'/btc'>/btc</click></green> 切换队伍聊天。"
+    - "<yellow>/bingo leave</yellow> 退出比赛并转为旁观，本局无法自行重新参赛。"
+  spectators:
+    - "<gold><bold>Bingo 旁观提示</bold></gold>"
+    - "<aqua><click:suggest_command:'/bingo tp '>/bingo tp 玩家名</click></aqua> 传送到本场玩家身边。"
+    - "[viewCards]<aqua><click:run_command:'/bingo view'><hover:show_text:'点击选择队伍'>/bingo view</hover></click></aqua> 查看各队的任务卡和进度。"
+    - "[multiple]<yellow>/bingo leave</yellow> 离开本场比赛，返回大厅。"
 game:
   timer:
     duration: "游戏时长: {0}" # 0: total game time duration

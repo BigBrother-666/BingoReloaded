@@ -93,10 +93,6 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> STARTING_COUNTDOWN_TIME = new IntegerOption("startingCountdownTime").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
-	public static final ConfigurationOption<Boolean> GAME_START_MESSAGES_ENABLED = new BooleanOption("gameStartMessages.enabled");
-	public static final ConfigurationOption<Integer> GAME_START_MESSAGES_SECONDS = new IntegerOption("gameStartMessages.remainingSeconds").withMin(0);
-	public static final ConfigurationOption<List<String>> PARTICIPANT_START_MESSAGES = new StringListOption("gameStartMessages.participants");
-	public static final ConfigurationOption<List<String>> SPECTATOR_START_MESSAGES = new StringListOption("gameStartMessages.spectators");
 	public static final ConfigurationOption<Integer> TELEPORT_MAX_DISTANCE = new IntegerOption("teleportMaxDistance").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<PlayerTeleportStrategy> PLAYER_TELEPORT_STRATEGY = new EnumOption<>("playerTeleportStrategy", PlayerTeleportStrategy.class, PlayerTeleportStrategy.ALL)

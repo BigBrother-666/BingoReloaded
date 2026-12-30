@@ -10,6 +10,25 @@ command:
   bingo:
     tp_unavailable: "Téléportation impossible vers ce joueur. Appuyez sur Tab en partie pour voir les joueurs disponibles."
     no_deathmatch: "Impossible de commencer une mort subite quand aucune partie n'est en cours!"
+# Each line supports MiniMessage. Use [] to disable tips for one role.
+# Players who leave their team get spectator tips immediately, only once during the countdown.
+# Optional prefixes: [teams] team play, [teamChat] team play with chat enabled,
+# [viewCards] spectators can view all cards, [multiple] MULTIPLE mode.
+gameStartMessages:
+  enabled: true
+  # Send when this many seconds remain, at countdown start if shorter, or at GO for 0.
+  remainingSeconds: 9
+  participants:
+    - "<gold><bold>Bingo · Conseils aux joueurs</bold></gold>"
+    - "<green><click:run_command:'/bingo view'><hover:show_text:'Cliquez pour voir la grille'>/bingo view</hover></click></green> Ouvrez la grille de votre équipe. Survolez une tâche pour voir les conditions à remplir."
+    - "[teams]<green><click:suggest_command:'/bingo tp '>/bingo tp coéquipier</click></green> Téléportez-vous auprès d’un coéquipier."
+    - "[teamChat]<green><click:run_command:'/btc'>/btc</click></green> Activez ou désactivez le chat d’équipe."
+    - "<yellow>/bingo leave</yellow> Passez en mode spectateur. Vous ne pourrez pas rejoindre à nouveau cette manche par vous-même."
+  spectators:
+    - "<gold><bold>Bingo · Conseils aux spectateurs</bold></gold>"
+    - "<aqua><click:suggest_command:'/bingo tp '>/bingo tp joueur</click></aqua> Téléportez-vous auprès d’un joueur de cette partie."
+    - "[viewCards]<aqua><click:run_command:'/bingo view'><hover:show_text:'Cliquez pour choisir une équipe'>/bingo view</hover></click></aqua> Consultez la grille et la progression de chaque équipe."
+    - "[multiple]<yellow>/bingo leave</yellow> Quittez la partie et retournez au salon."
 game:
   timer:
     duration: "Durée de la partie: {0}" # 0: total game time
