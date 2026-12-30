@@ -35,7 +35,7 @@ public class BingoTaskCard extends TaskCard
         return completedLines(team) >= linesToWin;
     }
 
-    int completedLines(BingoTeam team) {
+    public int completedLines(BingoTeam team) {
         int width = size.size;
         int lines = 0;
         for (int i = 0; i < width; i++) {

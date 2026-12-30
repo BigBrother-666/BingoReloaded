@@ -11,6 +11,8 @@ import io.github.steaf23.bingoreloaded.data.BingoStatType;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
+import io.github.steaf23.bingoreloaded.gameloop.MatchEndReason;
+import io.github.steaf23.bingoreloaded.gameloop.MatchListener;
 import io.github.steaf23.bingoreloaded.item.BingoItems;
 import io.github.steaf23.bingoreloaded.item.GameItem;
 import io.github.steaf23.bingoreloaded.lib.api.BiomeType;
@@ -87,6 +89,7 @@ public class BingoGame implements GamePhase
     private boolean gameStarted;
     private boolean ended;
     private final BingoFinishes finishes;
+    private MatchListener matchEvents = MatchListener.NONE;
     private boolean worldsRetired;
     private final ActionBarManager actionBarManager;
     //Used to override bed spawns if they get broken to reset spawn point to game spawn point.
@@ -120,6 +123,10 @@ public class BingoGame implements GamePhase
         this.playerSpawnPoints = new HashMap<>();
 
 		this.startPosition = atPosition;
+    }
+
+    public MatchListener matchEvents() {
+        return matchEvents;
     }
 
     private void start() {
@@ -158,7 +165,8 @@ public class BingoGame implements GamePhase
         deathMatchTask = null;
         WorldHandle world = session.getOverworld();
         if (world == null) {
-            session.endGame();
+            matchEvents = session.getGameManager().listenToMatch(this, finishes.target(), 0);
+            stop(MatchEndReason.ERROR);
             return;
         }
 
@@ -224,6 +232,7 @@ public class BingoGame implements GamePhase
 
         // Countdown before the game actually starts
         startingTimer = new CountdownTimer(Math.max(1, config.getOptionValue(BingoOptions.STARTING_COUNTDOWN_TIME)), 6, 3, this::onStartingTimerFinished);
+        matchEvents = session.getGameManager().listenToMatch(this, finishes.target(), startingTimer.getStartTime());
         startingTimer.addNotifier(time -> {
             if (startMessages.isDue(time)) {
                 startMessages.sendCountdown(session.getPlayersInWorld(), participantIds(teamManager.getParticipants()));
@@ -310,10 +319,15 @@ public class BingoGame implements GamePhase
     }
 
     public void end(@Nullable BingoTeam winningTeam) {
+        end(winningTeam, winningTeam == null ? MatchEndReason.ADMIN_STOP : MatchEndReason.GOAL);
+    }
+
+    private void end(@Nullable BingoTeam winningTeam, MatchEndReason reason) {
         if (ended) {
             return;
         }
         ended = true;
+        matchEvents.ended(reason, winningTeam);
         Map<UUID, String> winningPlayers = getWinningPlayers(winningTeam);
         List<PlayerHandle> losingPlayers = teamManager.getParticipants().stream()
                 .filter(p -> p.getTeam() != null && !winningPlayers.containsKey(p.getId()))
@@ -393,6 +407,10 @@ public class BingoGame implements GamePhase
     }
 
     public void bingo(@NotNull BingoTeam team) {
+        bingo(team, MatchEndReason.GOAL);
+    }
+
+    private void bingo(@NotNull BingoTeam team, MatchEndReason reason) {
         if (ended) {
             return;
         }
@@ -401,7 +419,7 @@ public class BingoGame implements GamePhase
             return;
         }
         BingoMessage.BINGO.sendToAudience(session.worldAudience(), team.getColoredName());
-        end(team);
+        end(team, reason);
     }
 
     public Map<BingoTeam, List<BingoParticipant>> getFinishedTeams() {
@@ -416,6 +434,7 @@ public class BingoGame implements GamePhase
         if (!finishes.record(team)) {
             return;
         }
+        matchEvents.finished(team, finishes.teams().size());
         BingoMessage.BINGO_FINISH.sendToAudience(session.worldAudience(), team.getColoredName(),
                 Component.text(finishes.teams().size()), Component.text(finishes.target()),
                 BingoMessage.bingoLines(settings.bingoLinesToWin()));
@@ -428,16 +447,17 @@ public class BingoGame implements GamePhase
 
     private void checkRemainingTeams() {
         if (!ended && requiresMultipleTeams() && finishes.shouldEnd(teamManager.getActiveTeams().getAllOnlineParticipants())) {
-            endWithFinishers();
+            endWithFinishers(finishes.teams().size() >= finishes.target()
+                    ? MatchEndReason.FINISH_TARGET : MatchEndReason.NO_CONTENDERS);
         }
     }
 
-    private void endWithFinishers() {
+    private void endWithFinishers(MatchEndReason reason) {
         var winners = finishes.teams().sequencedKeySet();
         Component names = Component.join(JoinConfiguration.commas(true),
                 winners.stream().map(BingoTeam::getColoredName).toList());
         BingoMessage.BINGO_WINNERS.sendToAudience(session.worldAudience(), names);
-        end(winners.getFirst());
+        end(winners.getFirst(), reason);
     }
 
     public long getGameTime() {
@@ -484,6 +504,11 @@ public class BingoGame implements GamePhase
     }
 
     public void startDeathMatch(int seconds) {
+        startDeathMatch(seconds, false);
+    }
+
+    private void startDeathMatch(int seconds, boolean timeExpired) {
+        matchEvents.deathmatch(timeExpired);
         BingoMessage.DEATHMATCH_START.sendToAudience(session.worldAudience());
 
         playSound(BingoSound.DEATHMATCH_INITIATED.sound());
@@ -506,10 +531,11 @@ public class BingoGame implements GamePhase
 
             if (!(deathMatchTask.data() instanceof ItemTask itemTask)) {
                 ConsoleMessenger.bug("Cannot play deathmatch with a non-item task!", this);
-                end(null);
+                end(null, MatchEndReason.ERROR);
                 return;
             }
 
+            matchEvents.revealed(deathMatchTask);
             for (BingoParticipant p : getTeamManager().getParticipants()) {
                 if (p.sessionPlayer().isEmpty())
                     continue;
@@ -710,7 +736,9 @@ public class BingoGame implements GamePhase
             BingoReloaded.incrementPlayerStat(player, BingoStatType.TASKS);
         });
 
-        if (participant.getCard().isPresent() && participant.getCard().get().hasTeamWon(team)) {
+        boolean won = participant.getCard().isPresent() && participant.getCard().get().hasTeamWon(team);
+        matchEvents.completed(participant, task, won ? MatchListener.Completion.GOAL : MatchListener.Completion.NORMAL);
+        if (won) {
             bingo(team);
             return;
         }
@@ -744,7 +772,8 @@ public class BingoGame implements GamePhase
             return;
         }
 
-        bingo(team);
+        matchEvents.completed(participant, deathMatchTask, MatchListener.Completion.DEATHMATCH);
+        bingo(team, MatchEndReason.DEATHMATCH);
     }
 
     public EventResult<?> handlePlayerFallDamage(PlayerHandle player) {
@@ -831,6 +860,7 @@ public class BingoGame implements GamePhase
     }
 
     public void onStartingTimerFinished() {
+        matchEvents.started();
         timer.start();
         gameStarted = true;
         playSound(BingoSound.START_COUNTDOWN_FINISHED_1.sound());
@@ -844,11 +874,15 @@ public class BingoGame implements GamePhase
     }
 
     public void endWithPotentialWinner(boolean canDeathmatch) {
+        stop(canDeathmatch ? MatchEndReason.TIME_LIMIT : MatchEndReason.ADMIN_STOP);
+    }
+
+    public void stop(MatchEndReason reason) {
         if (ended) {
             return;
         }
         if (!getFinishedTeams().isEmpty()) {
-            endWithFinishers();
+            endWithFinishers(reason);
             return;
         }
         BingoTeam leadingTeam = getTeamManager().getActiveTeams().getLeadingTeam();
@@ -857,7 +891,7 @@ public class BingoGame implements GamePhase
         tiedTeams.add(leadingTeam);
 
         if (!settings.mode().canEndInDraw() || leadingTeam == null) {
-            end(null);
+            end(null, reason);
             return;
         }
 
@@ -872,11 +906,11 @@ public class BingoGame implements GamePhase
 
         // If only 1 team is "tied" for first place, make that team win the game
         if (tiedTeams.size() == 1) {
-            bingo(leadingTeam);
-        } else if (canDeathmatch) {
-            startDeathMatch(5);
+            bingo(leadingTeam, reason);
+        } else if (reason == MatchEndReason.TIME_LIMIT) {
+            startDeathMatch(5, true);
         } else {
-            end(null);
+            end(null, reason);
         }
     }
 
@@ -962,6 +996,9 @@ public class BingoGame implements GamePhase
     @Override
     public void handlePlayerJoinedSessionWorld(PlayerHandle player) {
         BingoParticipant participant = teamManager.getPlayerAsParticipant(player);
+        if (session.hasPlayer(player)) {
+            matchEvents.joined(player, participant == null || getFinishedTeams().containsKey(participant.getTeam()));
+        }
         if (!(participant instanceof BingoPlayer bingoPlayer))
             return;
 
@@ -988,6 +1025,7 @@ public class BingoGame implements GamePhase
 
     @Override
     public void handleParticipantJoinedTeam(BingoEvents.TeamParticipantEvent event) {
+        matchEvents.joinedTeam(event.participant());
         if (!(event.participant() instanceof BingoPlayer player))
             return;
 
@@ -1000,6 +1038,7 @@ public class BingoGame implements GamePhase
 
     @Override
     public void handleParticipantLeftTeam(BingoEvents.TeamParticipantEvent event) {
+        matchEvents.leftTeam(event.participant(), event.team());
         if (event.participant() instanceof BingoPlayer player) {
             player.takeEffects(false);
         }

@@ -249,6 +249,7 @@ public class BingoSession implements ForwardingAudience
 
         if (phase instanceof BingoGame game) {
             player.setGamemode(PlayerGamemode.SPECTATOR);
+            game.matchEvents().withdrew(player);
             broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
             game.sendSpectatorTips(player);
         } else {
@@ -373,6 +374,11 @@ public class BingoSession implements ForwardingAudience
     }
 
     public void removePlayer(PlayerHandle player) {
+        removePlayer(player, false);
+    }
+
+    void removePlayer(PlayerHandle player, boolean disconnected) {
+        if (phase instanceof BingoGame game) game.matchEvents().left(player, disconnected);
         onPlayerLeftSessionWorld(player);
     }
 
@@ -446,7 +452,7 @@ public class BingoSession implements ForwardingAudience
                 if (isRunning()) {
                     ConsoleMessenger.log(Component.text("Ending game because there is no competition anymore.").color(NamedTextColor.LIGHT_PURPLE), Component.text(worlds.worldName()));
                 }
-                endGame();
+                if (phase instanceof BingoGame game) game.stop(MatchEndReason.TOO_FEW_TEAMS);
             }
         });
     }
@@ -558,7 +564,12 @@ public class BingoSession implements ForwardingAudience
         return phase;
     }
 
+    public String worldName() {
+        return worlds.worldName();
+    }
+
     public void destroy() {
+        if (phase instanceof BingoGame game) game.matchEvents().ended(MatchEndReason.SHUTDOWN, null);
         gameDisplay.clearPlayers();
         teamDisplay.reset();
     }

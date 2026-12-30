@@ -181,6 +181,7 @@ public class HotswapTaskCard extends TaskCard
                         taskHolders.set(idx, new SimpleTickingTask(recoveryTimeSeconds));
                     }
                     getTasks().set(idx, newTask);
+                    game.matchEvents().replaced(idx, task, newTask);
                     getProgressTracker().startTrackingTask(newTask);
                 } else {
                     taskExpiredCount++;

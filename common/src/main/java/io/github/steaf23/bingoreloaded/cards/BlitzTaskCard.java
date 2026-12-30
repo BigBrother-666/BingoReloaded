@@ -122,6 +122,7 @@ public class BlitzTaskCard extends TaskCard {
 					lastRecoveredTask = newTask;
 					slots.set(idx, new SimpleTickingTask(recoveryTimeSeconds));
 					getTasks().set(idx, newTask);
+					game.matchEvents().replaced(idx, task, newTask);
 					getProgressTracker().startTrackingTask(newTask);
 				}
 			}

@@ -135,8 +135,9 @@ public class SoloTeamManager implements TeamManager
             return false;
         }
 
+        BingoTeam previous = member.getTeam();
         removeMemberFromTeamSilently(member);
-        session.onParticipantLeftTeam(new BingoEvents.TeamParticipantEvent(session, member, null, true));
+        session.onParticipantLeftTeam(new BingoEvents.TeamParticipantEvent(session, member, previous, true));
 
         return true;
     }

@@ -3,6 +3,7 @@ package io.github.steaf23.bingoreloaded.cards;
 import io.github.steaf23.bingoreloaded.api.CardMenu;
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
+import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeamContainer;
 import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemode;
@@ -80,6 +81,7 @@ public class LockoutTaskCard extends TaskCard
         }
         BingoMessage.DROPPED.sendToAudience(session.worldAudience(), team.getColoredName());
         team.outOfTheGame = true;
+        if (session.phase() instanceof BingoGame game) game.matchEvents().eliminated(team);
         for (GameTask task : getTasks()) {
             if (task.isCompletedByTeam(team)) {
                 task.setVoided(true);

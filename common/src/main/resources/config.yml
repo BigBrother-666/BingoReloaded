@@ -69,6 +69,20 @@ enableDebugLogging: false
 # (more fair for people that do not have the mod)
 disableCompanionMod: false
 
+# One UTF-8 log per match in match-logs/YYYY/MM. Changes apply to new games.
+match-logs:
+  enabled: true
+  # Include initial cards and remaining tasks. Completions are always recorded.
+  include-task-list: true
+  include-spectators: true
+  include-connections: true
+  # Keep interrupted matches, including admin stops and server shutdowns.
+  save-cancelled-games: true
+  # SYSTEM uses server local time. Alternatively use e.g. Asia/Shanghai.
+  timezone: SYSTEM
+  # Zero keeps logs indefinitely.
+  retention-days: 0
+
 leaderboard:
   # Set to true to save all games that have been completed with a winner, to view the scores of these games on the leaderboard.
   # When set to false, games played will not be saved, by turning this setting back on later,

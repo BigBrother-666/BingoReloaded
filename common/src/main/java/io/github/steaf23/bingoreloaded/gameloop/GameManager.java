@@ -10,6 +10,7 @@ import io.github.steaf23.bingoreloaded.data.record.LeaderboardData;
 import io.github.steaf23.bingoreloaded.data.world.WorldData;
 import io.github.steaf23.bingoreloaded.data.world.WorldGroup;
 import io.github.steaf23.bingoreloaded.data.world.WorldResetter;
+import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
 import io.github.steaf23.bingoreloaded.gameloop.phase.PregameLobby;
 import io.github.steaf23.bingoreloaded.lib.api.BingoReloadedRuntime;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
@@ -19,6 +20,7 @@ import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.lib.util.DebugLogger;
+import io.github.steaf23.bingoreloaded.matchlog.MatchLogService;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.BingoPlayer;
 import net.kyori.adventure.key.Key;
@@ -48,6 +50,7 @@ public class GameManager {
 	private final WorldData worldData;
 	private final BingoLobbyData lobbyData;
 	private final LeaderboardData leaderboard;
+	private final MatchLogService matchLogs;
 
 	private final Set<UUID> teleportingPlayers;
 	private final @Nullable WorldResetter worldResetter;
@@ -59,6 +62,8 @@ public class GameManager {
 
 		this.lobbyData = new BingoLobbyData();
 		this.leaderboard = new LeaderboardData();
+		var server = runtime.getServerSoftware();
+		this.matchLogs = new MatchLogService(server.getDataFolder().toPath(), server.getComponentLogger()::warn);
 
 		@Subst("gamemanager:none") String settingsName = config.getOptionValue(BingoOptions.CUSTOM_WORLD_GENERATION);
 		Key generationSettings = settingsName.equals("null") ? null : Key.key(settingsName);
@@ -229,10 +234,18 @@ public class GameManager {
 						&& session.getPlayersInWorld().isEmpty() && session.teamManager.getParticipantCount() == 0);
 	}
 
+	public MatchListener listenToMatch(BingoGame game, int target, int countdown) {
+		return matchLogs.open(config, game, game.getSession().worldName(), target, countdown);
+	}
+
 	public void onPluginDisable() {
-		for (String session : new HashSet<>(sessions.keySet())) {
-			sessions.get(session).destroy();
-			sessions.remove(session);
+		try {
+			for (String session : new HashSet<>(sessions.keySet())) {
+				sessions.get(session).destroy();
+				sessions.remove(session);
+			}
+		} finally {
+			matchLogs.close();
 		}
 	}
 
@@ -397,7 +410,7 @@ public class GameManager {
 			if (resetEnabled()) {
 				playerData.markDisconnected(player.uniqueId(), player.world().uniqueId());
 			}
-			sourceSession.removePlayer(player);
+			sourceSession.removePlayer(player, true);
 		}
 
 		runtime.getClientManager().playerLeavesServer(player);
