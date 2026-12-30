@@ -51,6 +51,9 @@ game:
     search: "Finde den Gegenstand im Chat, um das Spiel zu gewinnen!"
     item: "DeathMatch – Seien Sie der Erste, der diesen Artikel gewinnt!: {0}" # 0: item name
   player:
+    left_game: "{0} hat das Bingo-Spiel verlassen."
+    will_spectate: "{0} hat das Team verlassen und schaut ab Spielbeginn zu."
+    started_spectating: "{0} ist als Zuschauer beigetreten."
     leave: "Du wurdest aus dem Spiel entfernt. Benutze {0}, um wieder beizutreten" # 0: /bingo command
     no_start: "Das Spiel hat noch nicht begonnen!"
     no_card: "Ich kann Ihre Karte nicht finden!"
@@ -120,6 +123,8 @@ menu:
       name: "Teamkarte <0>"
       title: "Teamkarte anzeigen"
   options:
+    leave_team_lore: "Klicken, um dein Team zu verlassen"
+    leave_game_lore: "Klicken, um das Bingo-Spiel zu verlassen"
     title: "Optionsmenü"
     start: "Spiel starten"
     end: "Spiel beenden"

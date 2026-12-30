@@ -130,7 +130,7 @@ public class SoloTeamManager implements TeamManager
     }
 
     @Override
-    public boolean removeMemberFromTeam(@Nullable BingoParticipant member) {
+    public boolean removeMemberFromTeamWithoutMessage(@Nullable BingoParticipant member) {
         if (member == null) {
             return false;
         }
@@ -138,7 +138,6 @@ public class SoloTeamManager implements TeamManager
         removeMemberFromTeamSilently(member);
         session.onParticipantLeftTeam(new BingoEvents.TeamParticipantEvent(session, member, null, true));
 
-        BingoMessage.LEAVE.sendToAudience(member, NamedTextColor.RED);
         return true;
     }
 

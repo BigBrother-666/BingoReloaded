@@ -107,6 +107,10 @@ public class GameManager {
 		});
 	}
 
+	public boolean returnPlayerFromSession(PlayerHandle player, BingoSession session) {
+		return playerReturn.returnPlayer(player, session);
+	}
+
 	boolean teleportForReturn(PlayerHandle player, WorldPosition destination) {
 		if (!teleportingPlayers.add(player.uniqueId())) {
 			return false;

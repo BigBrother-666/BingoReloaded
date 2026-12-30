@@ -236,6 +236,53 @@ public class BingoSession implements ForwardingAudience
         teamManager.removeMemberFromTeam(player);
     }
 
+    public boolean leaveTeam(PlayerHandle player) {
+        boolean running = isRunning();
+        boolean voting = phase instanceof PregameLobby;
+        BingoParticipant participant = teamManager.getPlayerAsParticipant(player);
+        if (!running && !voting) {
+            return teamManager.removeMemberFromTeam(participant);
+        }
+        if (!teamManager.removeMemberFromTeamWithoutMessage(participant)) {
+            return false;
+        }
+
+        if (running) {
+            player.setGamemode(PlayerGamemode.SPECTATOR);
+            broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
+        } else {
+            broadcastPlayerStatus(BingoMessage.PLAYER_WILL_SPECTATE, player);
+        }
+        return true;
+    }
+
+    public boolean canLeaveGame(PlayerHandle player) {
+        if (config.getOptionValue(BingoOptions.CONFIGURATION) != BingoOptions.PluginConfiguration.MULTIPLE) {
+            return false;
+        }
+        if (phase instanceof PregameLobby) {
+            return teamManager.getPlayerAsParticipant(player) == null;
+        }
+        return player.gamemode() == PlayerGamemode.SPECTATOR;
+    }
+
+    public boolean leaveGame(PlayerHandle player) {
+        if (!hasPlayer(player) || !canLeaveGame(player)) {
+            return false;
+        }
+        if (!gameManager.returnPlayerFromSession(player, this)) {
+            BingoMessage.LEAVE_RETURN_FAILED.sendToAudience(player, NamedTextColor.RED);
+            return false;
+        }
+
+        broadcastPlayerStatus(BingoMessage.PLAYER_LEFT_GAME, player);
+        return true;
+    }
+
+    private void broadcastPlayerStatus(BingoMessage message, PlayerHandle player) {
+        message.sendToAudience(Audience.audience(getPlayersInWorld()), player.displayName());
+    }
+
     public void onGameEnded(BingoGame game, @Nullable BingoTeam winningTeam) {
 		int gameRestartTime = config.getOptionValue(BingoOptions.GAME_RESTART_TIME);
 
@@ -349,6 +396,10 @@ public class BingoSession implements ForwardingAudience
 
             if (isRunning()) {
                 getGameManager().getRuntime().gameDisplay().addPlayer(player);
+                if (hasPlayer(player) && player.gamemode() == PlayerGamemode.SPECTATOR
+                        && teamManager.getPlayerAsParticipant(player) == null) {
+                    broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
+                }
             }
             teamDisplay.update();
         });

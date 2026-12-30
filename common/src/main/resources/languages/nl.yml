@@ -51,6 +51,9 @@ game:
     search: "Vind het item in de chat om het spel te winnen!"
     item: "Deathmatch - Krijg als eerste dit item om te winnen: {0}" # 0: item name
   player:
+    left_game: "{0} heeft het Bingo-spel verlaten."
+    will_spectate: "{0} heeft het team verlaten en kijkt mee zodra het spel begint."
+    started_spectating: "{0} is als toeschouwer toegetreden."
     leave: "je bent uit het spel verwijderd, gebruik {0} om weer mee te kunnen doen" # 0: /bingo command
     no_start: "Het spel is nog niet begonnen!"
     no_card: "Jouw kaart kan niet gevonden worden!"
@@ -120,6 +123,8 @@ menu:
       name: "Bingokaart van <0>"
       title: "Toon Teamkaart"
   options:
+    leave_team_lore: "Klik om je team te verlaten"
+    leave_game_lore: "Klik om het Bingo-spel te verlaten"
     title: "Opties"
     start: "Start Het Spel"
     end: "Beëindig Het Spel"

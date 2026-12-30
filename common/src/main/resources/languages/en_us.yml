@@ -7,6 +7,7 @@ branding:
 command:
   use: "Usage: {0}" # 0: cmd usage
   bingo:
+    leave_return_failed: "Could not return you from the Bingo world."
     tp_unavailable: "Cannot teleport to that player. Press Tab during a game to see available players."
     no_deathmatch: "Cannot start a death match when there is no game active!" # DYNAMIC
 game:
@@ -51,6 +52,9 @@ game:
     item: "DeathMatch - Be the first to get this item to win: {0}" # DYNAMIC 0: item name
   player:
     leave: "You have left the game!" # DYNAMIC 0: /bingo command
+    left_game: "{0} left the Bingo game."
+    will_spectate: "{0} left their team and will spectate when the game starts."
+    started_spectating: "{0} joined as a spectator."
     no_start: "The game has not started yet!" # DYNAMIC
     no_card: "Could not find your card!" # DYNAMIC
     respawn: "<dark_aqua><bold>Click here to teleport back to where you died" # DYNAMIC
@@ -124,6 +128,8 @@ menu:
     end: "End The Game"
     team: "Join A Team"
     leave: "Leave The Game"
+    leave_team_lore: "Click to leave your team"
+    leave_game_lore: "Click to leave the Bingo game"
     kit: "Kit"
     card: "Card"
     mode: "Gamemode"

@@ -95,12 +95,10 @@ public class BingoAction extends ActionTree {
 				return ActionResult.IGNORED;
 			}
 
-			BingoParticipant participant = session.teamManager.getPlayerAsParticipant(player);
-			if (participant != null) {
-				session.removeParticipant(participant);
-				return ActionResult.SUCCESS;
+			if (!(session.phase() instanceof PregameLobby) && session.canLeaveGame(player)) {
+				return session.leaveGame(player) ? ActionResult.SUCCESS : ActionResult.ERROR_REPORTED;
 			}
-			return ActionResult.IGNORED;
+			return session.leaveTeam(player) ? ActionResult.SUCCESS : ActionResult.IGNORED;
 		});
 
 

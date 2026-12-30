@@ -51,6 +51,9 @@ game:
     search: "チャットに表示されたアイテムを見つけて勝利を目指してください！"
     item: "デスマッチ - 最初にこのアイテムを入手したチームが勝利: {0}"
   player:
+    left_game: "{0} が Bingo の対戦から退出しました。"
+    will_spectate: "{0} がチームを抜けました。対戦開始後は観戦します。"
+    started_spectating: "{0} が観戦者として参加しました。"
     leave: "ゲームから退出しました！"
     no_start: "ゲームはまだ始まっていません！"
     no_card: "カードが見つかりません！"
@@ -120,6 +123,8 @@ menu:
       name: "<0> のビンゴカード"
       title: "チームカードを表示"
   options:
+    leave_team_lore: "クリックして現在のチームを抜ける"
+    leave_game_lore: "クリックして Bingo の対戦から退出"
     title: "設定メニュー"
     start: "ゲーム開始"
     end: "ゲーム終了"

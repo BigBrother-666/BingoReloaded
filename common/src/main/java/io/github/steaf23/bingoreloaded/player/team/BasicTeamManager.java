@@ -159,13 +159,8 @@ public class BasicTeamManager implements TeamManager {
     }
 
     @Override
-    public boolean removeMemberFromTeam(@Nullable BingoParticipant member) {
-        boolean success = removeMemberFromTeam(member, true);
-
-        if (success && member != null) {
-            BingoMessage.LEAVE.sendToAudience(member, NamedTextColor.RED);
-        }
-        return success;
+    public boolean removeMemberFromTeamWithoutMessage(@Nullable BingoParticipant member) {
+        return removeMemberFromTeam(member, true);
     }
 
     public boolean removeMemberFromTeam(@Nullable BingoParticipant player, boolean clearEmptyTeams) {

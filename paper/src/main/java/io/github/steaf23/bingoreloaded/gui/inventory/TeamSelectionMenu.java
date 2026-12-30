@@ -3,6 +3,7 @@ package io.github.steaf23.bingoreloaded.gui.inventory;
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.TeamData;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
+import io.github.steaf23.bingoreloaded.gameloop.phase.PregameLobby;
 import io.github.steaf23.bingoreloaded.lib.api.MenuBoard;
 import io.github.steaf23.bingoreloaded.lib.api.item.ItemTypePaper;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
@@ -13,7 +14,6 @@ import io.github.steaf23.bingoreloaded.lib.inventory.group.ItemRect;
 import io.github.steaf23.bingoreloaded.lib.inventory.group.SelectionModel;
 import io.github.steaf23.bingoreloaded.lib.item.ItemTemplate;
 import io.github.steaf23.bingoreloaded.lib.util.ComponentUtils;
-import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.BingoPlayer;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
@@ -48,6 +48,34 @@ public class TeamSelectionMenu extends PaginatedDataMenu<String>
 
     @Override
     public void beforeOpening(PlayerHandle player) {
+        boolean leaveGame = session.canLeaveGame(player);
+        if (leaveGame || teamManager.getPlayerAsParticipant(player) != null) {
+            BingoMessage lore = leaveGame ? BingoMessage.OPTIONS_LEAVE_GAME_LORE : BingoMessage.OPTIONS_LEAVE_TEAM_LORE;
+            ItemTemplate leaveItem = new ItemTemplate(ItemTypePaper.of(Material.TNT), BingoMessage.OPTIONS_LEAVE.asPhrase().color(NamedTextColor.AQUA).decorate(TextDecoration.BOLD, TextDecoration.ITALIC))
+                    .setGlowing(true).setCompareKey("item_leave").setLore(lore.asPhrase().color(NamedTextColor.GRAY));
+            addAction(leaveItem.setSlot(1, 0), args -> session.getGameManager().getPlatform().runTask(task -> {
+                PlayerHandle p = args.player();
+                if (!session.hasPlayer(p)) {
+                    return;
+                }
+                if (leaveGame != session.canLeaveGame(p)) {
+                    beforeOpening(p);
+                    return;
+                }
+                if (!leaveGame) {
+                    session.leaveTeam(p);
+                    beforeOpening(p);
+                    return;
+                }
+                getMenuBoard().closeAll(p);
+                if (!session.leaveGame(p) && session.hasPlayer(p)) {
+                    open(p);
+                }
+            }));
+        } else {
+            removeItem(1);
+        }
+
         // Create auto team item and add description.
         ItemTemplate autoItem = new ItemTemplate(ItemTypePaper.of(Material.NETHER_STAR), BingoMessage.TEAM_AUTO.asPhrase().color(TextColor.fromHexString("#fdffa8")).decorate(TextDecoration.BOLD, TextDecoration.ITALIC))
                 .setCompareKey("item_auto");
@@ -55,8 +83,9 @@ public class TeamSelectionMenu extends PaginatedDataMenu<String>
         Optional<BingoTeam> autoTeamOpt = teamManager.getActiveTeams().getTeams().stream()
                 .filter(t -> t.getIdentifier().equals("auto")).findAny();
 
-        if (autoTeamOpt.isEmpty()) {
-            ConsoleMessenger.error("Cannot find any teams to join! Wait for the game to re-open (if it still happens after the game is re-opened, Please report!)");
+        if (!(session.phase() instanceof PregameLobby) || autoTeamOpt.isEmpty()) {
+            removeItem(0);
+            setData(List.of());
             return;
         }
 
@@ -75,8 +104,6 @@ public class TeamSelectionMenu extends PaginatedDataMenu<String>
         }
 
         autoItem.setLore(description.toArray(Component[]::new));
-        ItemTemplate leaveItem = new ItemTemplate(ItemTypePaper.of(Material.TNT), BingoMessage.OPTIONS_LEAVE.asPhrase().color(NamedTextColor.AQUA).decorate(TextDecoration.BOLD, TextDecoration.ITALIC))
-                .setGlowing(true).setCompareKey("item_leave");
 
         addAction(autoItem.setSlot(0, 0), args -> {
             PlayerHandle p = args.player();
@@ -89,18 +116,6 @@ public class TeamSelectionMenu extends PaginatedDataMenu<String>
             teamManager.addMemberToTeam(participant, "auto");
             reopen(p);
         });
-        addAction(leaveItem.setSlot(1, 0), args -> {
-            PlayerHandle p = args.player();
-            BingoParticipant participant = teamManager.getPlayerAsParticipant(p);
-            if (participant == null)
-            {
-                participant = new BingoPlayer(p, session);
-            }
-
-            teamManager.removeMemberFromTeam(participant);
-            reopen(p);
-        });
-
         allTeamsCache = teamManager.getJoinableTeams();
         cachedPlayer = player;
         setData(allTeamsCache.keySet());

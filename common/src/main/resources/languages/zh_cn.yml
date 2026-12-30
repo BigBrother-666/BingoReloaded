@@ -8,6 +8,7 @@ branding:
 command:
   use: "使用方法: {0}" # 0: cmd usage
   bingo:
+    leave_return_failed: "暂时无法离开 Bingo 比赛世界。"
     tp_unavailable: "无法传送到该玩家。请在比赛中按 Tab 查看可传送的玩家。"
     no_deathmatch: "非游戏期间无法启动死亡竞赛！"
 game:
@@ -52,6 +53,9 @@ game:
     item: "死亡竞赛 - 首位获得该物品的队伍将赢得胜利: {0}" # 0: item name
   player:
     leave: "你离开了游戏！" # 0: /bingo command
+    left_game: "{0} 退出了 Bingo 游戏。"
+    will_spectate: "{0} 退出了队伍，将在游戏开始后旁观。"
+    started_spectating: "{0} 已加入旁观。"
     no_start: "游戏还未开始！"
     no_card: "无法找到你的卡片！"
     respawn: "<dark_aqua><bold>点击这里返回死亡地点"
@@ -125,6 +129,8 @@ menu:
     end: "结束游戏"
     team: "加入一个队伍"
     leave: "离开游戏"
+    leave_team_lore: "点击退出当前队伍"
+    leave_game_lore: "点击退出Bingo游戏"
     kit: "初始套件"
     card: "卡片"
     mode: "游戏模式"

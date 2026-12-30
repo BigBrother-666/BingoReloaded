@@ -51,6 +51,9 @@ game:
     search: "Encontre o item listado no chat para vencer o jogo!"
     item: "Morte Súbita - Seja o primeiro a obter este item para vencer: {0}" # 0: item name
   player:
+    left_game: "{0} saiu da partida de Bingo."
+    will_spectate: "{0} saiu da equipe e assistirá quando a partida começar."
+    started_spectating: "{0} entrou como espectador."
     leave: "Você saiu do jogo!" # 0: /bingo command
     no_start: "Este jogo ainda não começou!"
     no_card: "Não foi possível encontrar sua Cartela!"
@@ -120,6 +123,8 @@ menu:
       name: "Cartela de <0>"
       title: "Mostrar Cartela da Equipe"
   options:
+    leave_team_lore: "Clique para sair da equipe atual"
+    leave_game_lore: "Clique para sair da partida de Bingo"
     title: "Menu de Opções"
     start: "Iniciar o Jogo"
     end: "Finalizar o Jogo"

@@ -30,19 +30,19 @@ final class ResetPlayerReturn {
         return true;
     }
 
-    void returnPlayer(PlayerHandle player, @Nullable BingoSession source) {
+    boolean returnPlayer(PlayerHandle player, @Nullable BingoSession source) {
         try {
             SerializablePlayer saved = manager.getGameConfig().getOptionValue(BingoOptions.SAVE_PLAYER_INFORMATION)
                     ? manager.getPlayerData().readForReturn(player.uniqueId()) : null;
             WorldPosition destination = saved != null && outsideBingo(saved.location)
                     ? saved.location : fallbackDestination();
             if (destination == null) {
-                return;
+                return false;
             }
 
             player.closeInventory();
             if (!manager.teleportForReturn(player, destination) || manager.getSessionFromWorld(player.world()) != null) {
-                return;
+                return false;
             }
             if (source != null) {
                 source.removePlayer(player);
@@ -54,12 +54,14 @@ final class ResetPlayerReturn {
                 player.clearInventory();
                 player.setRespawnPoint(null, true);
             }
+            return true;
         } catch (RuntimeException e) {
             manager.getPlatform().getComponentLogger().error("Could not return " + player.playerName(), e);
             // A state update can fail after the teleport has already succeeded.
             if (source != null && !source.hasPlayer(player)) {
                 manager.getPlayerData().markDisconnected(player.uniqueId(), source.getOverworld().uniqueId());
             }
+            return false;
         }
     }
 

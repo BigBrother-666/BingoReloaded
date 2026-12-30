@@ -1,9 +1,11 @@
 package io.github.steaf23.bingoreloaded.player.team;
 
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.TeamData;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.settings.BingoSettings;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,7 +60,15 @@ public interface TeamManager
     /**
      * @return true if the player could be removed from all teams successfully
      */
-    boolean removeMemberFromTeam(@Nullable BingoParticipant member);
+    default boolean removeMemberFromTeam(@Nullable BingoParticipant member) {
+        boolean removed = removeMemberFromTeamWithoutMessage(member);
+        if (removed && member != null) {
+            BingoMessage.LEAVE.sendToAudience(member, NamedTextColor.RED);
+        }
+        return removed;
+    }
+
+    boolean removeMemberFromTeamWithoutMessage(@Nullable BingoParticipant member);
 
     int getMaxTeamSize();
 
