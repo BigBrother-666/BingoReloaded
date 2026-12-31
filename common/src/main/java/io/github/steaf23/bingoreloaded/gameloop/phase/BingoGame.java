@@ -650,23 +650,8 @@ public class BingoGame implements GamePhase
 
     public void teleportPlayerAfterDeath(PlayerHandle player) {
         if (player == null) return;
-        WorldPosition death = respawnManager.deathLocation(player.uniqueId()).orElse(null);
-        if (death == null) {
-            BingoMessage.RESPAWN_EXPIRED.sendToAudience(player, NamedTextColor.RED);
-            return;
-        }
-        SafeDestinations safety = platform.safeDestinations();
-        if (safety == null) {
-            respawnManager.removeDeadPlayer(player.uniqueId());
-            player.teleportAsync(death);
-            return;
-        }
-        WorldPosition safe = safety.nearby(death);
-        if (safe == null || !player.teleportBlocking(safe)) {
-            BingoMessage.UNSAFE_DESTINATION.sendToAudience(player, NamedTextColor.RED);
-            return;
-        }
-        respawnManager.removeDeadPlayer(player.uniqueId());
+        respawnManager.returnAfterDeath(player, current ->
+                !ended && !worldsRetired && session.phase() == this && session.hasPlayer(current));
     }
 
     public static void spawnPlatform(WorldPosition platformLocation, int size, boolean clearArea) {

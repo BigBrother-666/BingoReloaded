@@ -81,6 +81,8 @@ game:
     no_card: "Impossible de trouver votre carte !"
     respawn: "<dark_aqua><bold>Cliquez ici pour vous téléporter à l'endroit de votre mort"
     respawn_expired: "La téléportation vers le lieu de la mort a expiré!"
+    respawn_unsafe: "Aucun endroit sûr à proximité. Retapez /bingo back pour forcer le retour au lieu exact de votre mort. Vous risquez de mourir à nouveau immédiatement !"
+    respawn_failed: "Impossible de retourner au lieu de votre mort. Veuillez réessayer."
   team:
     no_join: "Vous ne pouvez pas rejoindre une partie en cours!"
     join: "Vous avez intégré l'équipe {0} avec succès!" # 0: team name

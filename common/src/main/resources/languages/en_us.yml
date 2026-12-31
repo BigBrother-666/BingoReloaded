@@ -81,6 +81,8 @@ game:
     no_card: "Could not find your card!" # DYNAMIC
     respawn: "<dark_aqua><bold>Click here to teleport back to where you died" # DYNAMIC
     respawn_expired: "Teleport to death location has expired!" # DYNAMIC
+    respawn_unsafe: "No safe spot near where you died. Run /bingo back again to force a return to the exact spot. You may die immediately!"
+    respawn_failed: "Could not return to your death location. Please try again."
   team:
     no_join: "You cannot join an ongoing game!" # DYNAMIC
     join: "You successfully joined team {0}!" # DYNAMIC 0: team name

@@ -82,6 +82,8 @@ game:
     no_card: "无法找到你的卡片！"
     respawn: "<dark_aqua><bold>点击这里返回死亡地点"
     respawn_expired: "传送至死亡地点已失效！"
+    respawn_unsafe: "死亡地点附近没有安全落点。再次输入 /bingo back 可强制返回死亡原坐标，你可能会立即再次死亡！"
+    respawn_failed: "返回死亡地点失败，请稍后重试。"
   team:
     no_join: "你无法加入正在进行中的游戏！"
     join: "你成功加入队伍 {0}！" # 0: team name

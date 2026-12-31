@@ -84,6 +84,8 @@ public enum BingoMessage
     NO_PLAYER_CARD("game.player.no_card"),
     RESPAWN("game.player.respawn"),
     RESPAWN_EXPIRED("game.player.respawn_expired"),
+    RESPAWN_UNSAFE("game.player.respawn_unsafe"),
+    RESPAWN_FAILED("game.player.respawn_failed"),
     NO_JOIN("game.team.no_join"),
     NO_TEAMS("game.team.no_teams"),
     SPECTATOR_JOIN("game.team.spectator_join"),

@@ -81,6 +81,8 @@ game:
     no_card: "Não foi possível encontrar sua Cartela!"
     respawn: "<dark_aqua><bold>Clique aqui para teleportar de volta ao local de sua morte"
     respawn_expired: "O seu teleporte de renascimento expirou!"
+    respawn_unsafe: "Não há local seguro por perto. Digite /bingo back novamente para forçar o retorno ao local exato da sua morte. Você pode morrer de novo imediatamente!"
+    respawn_failed: "Não foi possível voltar ao local da sua morte. Tente novamente."
   team:
     no_join: "Você não pode se juntar a um jogo em progresso!"
     join: "Você entrou no time {0}!" # 0: team name

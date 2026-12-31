@@ -12,6 +12,16 @@ public interface SafeDestinations {
     /** Preserve the target's elevation where possible, including caves and indoor lobbies. */
     @Nullable WorldPosition nearby(WorldPosition target);
 
+    /** Death returns may need to load a wider area. Complete on the server thread. */
+    default CompletableFuture<@Nullable WorldPosition> afterDeath(WorldPosition death) {
+        return CompletableFuture.completedFuture(nearby(death));
+    }
+
+    /** Load the recorded location without searching for a safer block. */
+    default CompletableFuture<WorldPosition> prepareDeathLocation(WorldPosition death) {
+        return prepare(death, 0).thenApply(ignored -> death);
+    }
+
     /** Only accept a safe destination on the surface, even if a cave is closer. */
     @Nullable WorldPosition surface(WorldPosition target);
 }

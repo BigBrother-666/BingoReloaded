@@ -81,6 +81,8 @@ game:
     no_card: "Ich kann Ihre Karte nicht finden!"
     respawn: "<dark_aqua><bold>Klicken sie hier, um sich dorthin zurück zu teleportieren, wo sie gestorben sind"
     respawn_expired: "Der Teleport zur Todesstelle ist abgelaufen!"
+    respawn_unsafe: "Kein sicherer Ort in der Nähe deiner Todesstelle gefunden. Gib erneut /bingo back ein, um die Rückkehr zur genauen Todesstelle zu erzwingen. Du könntest sofort wieder sterben!"
+    respawn_failed: "Rückkehr zur Todesstelle fehlgeschlagen. Bitte versuche es erneut."
   team:
     no_join: "Sie können keinem Spiel beitreten, das bereits läuft!"
     join: "Sie wurden erfolgreich zur Gruppe {0} hinzugefügt!" # 0: team name
