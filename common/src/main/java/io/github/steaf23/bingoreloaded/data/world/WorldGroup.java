@@ -43,13 +43,16 @@ public record WorldGroup(ServerSoftware platform, String worldName, UUID overwor
         return Audience.audience(getPlayers());
     }
 
+    public Stream<WorldHandle> loadedWorlds() {
+        // Disabled dimensions reuse the overworld ID.
+        return Stream.of(overworldId, netherId, endId)
+                .filter(Objects::nonNull).distinct()
+                .map(platform::getWorld).filter(Objects::nonNull);
+    }
+
     public Set<PlayerHandle> getPlayers() {
         Set<PlayerHandle> players = new HashSet<>();
-        // Disabled dimensions reuse the overworld ID. Read each world's players only once.
-        Stream.of(overworldId, netherId, endId)
-                .filter(Objects::nonNull).distinct()
-                .map(platform::getWorld).filter(Objects::nonNull)
-                .forEach(world -> players.addAll(world.players()));
+        loadedWorlds().forEach(world -> players.addAll(world.players()));
         return players;
     }
 }

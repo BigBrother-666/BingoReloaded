@@ -8,6 +8,7 @@ import io.github.steaf23.bingoreloaded.data.BingoLobby;
 import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
+import io.github.steaf23.bingoreloaded.data.config.ConfigurationOption;
 import io.github.steaf23.bingoreloaded.data.world.WorldGroup;
 import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
 import io.github.steaf23.bingoreloaded.gameloop.phase.GamePhase;
@@ -120,6 +121,24 @@ public class BingoSession implements ForwardingAudience
 		return phase.canViewCard();
 	}
 
+    // A game owns the session during teleportation and the release countdown too.
+    public boolean isPregameProtected() {
+        return config.getOptionValue(BingoOptions.PREGAME_PROTECTION)
+                && (phase instanceof PregameLobby
+                || phase instanceof BingoGame game && !game.hasStarted()
+                || phase instanceof PostGamePhase && config.getOptionValue(BingoOptions.PROTECT_POST_GAME));
+    }
+
+    public boolean protectionEnabled(ConfigurationOption<Boolean> option) {
+        return isPregameProtected() && config.getOptionValue(option);
+    }
+
+    void clearProtectedTargets() {
+        if (protectionEnabled(BingoOptions.PREVENT_MOB_TARGETING)) {
+            worlds.loadedWorlds().forEach(WorldHandle::clearMobPlayerTargets);
+        }
+    }
+
     public GamePhase phase() {
         return phase;
     }
@@ -217,6 +236,7 @@ public class BingoSession implements ForwardingAudience
         }
 
         phase = new PregameLobby(this, config);
+        clearProtectedTargets();
         phase.setup();
 
         getOverworld().players().forEach(p -> {
@@ -338,6 +358,7 @@ public class BingoSession implements ForwardingAudience
 		}
 
 		phase = new PostGamePhase(this, gameRestartTime);
+        clearProtectedTargets();
         phase.setup();
     }
 

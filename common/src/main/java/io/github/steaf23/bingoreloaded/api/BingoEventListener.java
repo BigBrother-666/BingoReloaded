@@ -1,5 +1,7 @@
 package io.github.steaf23.bingoreloaded.api;
 
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
+import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
 import io.github.steaf23.bingoreloaded.gameloop.BingoSession;
 import io.github.steaf23.bingoreloaded.gameloop.GameManager;
 import io.github.steaf23.bingoreloaded.gameloop.phase.BingoGame;
@@ -92,7 +94,17 @@ public final class BingoEventListener implements PlatformEventDispatcher {
 		BingoSession session = getSession(player.world());
 		if (session == null) return EventResult.IGNORE;
 
-		return session.phase().handlePlayerInteracted(player, handItem, action);
+		if (!action.interactiveBlock()) {
+			return session.phase().handlePlayerInteracted(player, handItem, action);
+		}
+		// Outside protection the clicked block takes precedence over Bingo items.
+		if (!session.protectionEnabled(BingoOptions.PREVENT_BLOCK_INTERACTIONS)) {
+			return EventResult.IGNORE;
+		}
+		if (!action.rightClick() || !session.phase().handlePlayerInteracted(player, handItem, action).consume()) {
+			player.sendActionBar(BingoMessage.NO_BLOCK_INTERACTION.asPhrase());
+		}
+		return EventResult.CONSUME;
 	}
 
 	@Override

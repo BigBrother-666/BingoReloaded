@@ -88,6 +88,13 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Boolean> USE_VOTE_SYSTEM = new BooleanOption("useVoteSystem");
 	public static final ConfigurationOption<Boolean> PREVENT_PLAYER_GRIEFING = new BooleanOption("preventPlayerGriefing");
+	public static final ConfigurationOption<Boolean> PREGAME_PROTECTION = new BooleanOption("pregameProtection.enabled");
+	public static final ConfigurationOption<Boolean> PREVENT_HOSTILE_SPAWNING = new BooleanOption("pregameProtection.preventHostileSpawning");
+	public static final ConfigurationOption<Boolean> PREVENT_MOB_TARGETING = new BooleanOption("pregameProtection.preventMobTargeting");
+	public static final ConfigurationOption<Boolean> PREVENT_PLAYER_DAMAGE = new BooleanOption("pregameProtection.preventPlayerDamage");
+	public static final ConfigurationOption<Boolean> PREVENT_MOB_GRIEFING = new BooleanOption("pregameProtection.preventMobGriefing");
+	public static final ConfigurationOption<Boolean> PREVENT_BLOCK_INTERACTIONS = new BooleanOption("pregameProtection.preventBlockInteractions");
+	public static final ConfigurationOption<Boolean> PROTECT_POST_GAME = new BooleanOption("pregameProtection.protectPostGame");
 	public static final ConfigurationOption<Boolean> TELEPORT_TO_LOBBY_AFTER_GAME = new BooleanOption("teleportToLobbyAfterGame.enabled");
 	public static final ConfigurationOption<Double> TELEPORT_TO_LOBBY_DELAY = new DoubleOption("teleportToLobbyAfterGame.delay");
 	public static final ConfigurationOption<Integer> TELEPORT_TO_LOBBY_SPREAD = new IntegerOption("teleportToLobbyAfterGame.spread");
@@ -100,6 +107,7 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Integer> STARTING_COUNTDOWN_TIME = new IntegerOption("startingCountdownTime").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
+	public static final ConfigurationOption<Boolean> RESET_TIME_ON_GAME_START = new BooleanOption("resetTimeOnGameStart");
 	public static final ConfigurationOption<Integer> TELEPORT_MAX_DISTANCE = new IntegerOption("teleportMaxDistance").withMin(0)
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<PlayerTeleportStrategy> PLAYER_TELEPORT_STRATEGY = new EnumOption<>("playerTeleportStrategy", PlayerTeleportStrategy.class, PlayerTeleportStrategy.ALL)

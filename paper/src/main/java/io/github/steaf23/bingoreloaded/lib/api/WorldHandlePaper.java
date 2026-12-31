@@ -8,6 +8,8 @@ import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandlePaper;
 import io.github.steaf23.bingoreloaded.lib.util.DebugLogger;
 import org.bukkit.World;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.UUID;
@@ -53,6 +55,16 @@ public class WorldHandlePaper implements WorldHandle {
 	@Override
 	public void spawnEntity(EntityType type, WorldPosition pos) {
 		world.spawnEntity(PaperApiHelper.locationFromWorldPos(pos), ((EntityTypePaper)type).handle());
+	}
+
+	@Override
+	public void clearMobPlayerTargets() {
+		if (world.getPlayers().isEmpty()) return;
+		for (Mob mob : world.getEntitiesByClass(Mob.class)) {
+			if (mob.getTarget() instanceof Player) {
+				mob.setTarget(null);
+			}
+		}
 	}
 
 	@Override

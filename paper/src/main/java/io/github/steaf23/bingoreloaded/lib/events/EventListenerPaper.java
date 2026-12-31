@@ -14,6 +14,7 @@ import io.github.steaf23.bingoreloaded.lib.event.PlatformEventDispatcher;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -163,15 +164,21 @@ public class EventListenerPaper implements Listener {
 
 	@EventHandler
 	public void handlePlayerInteracted(final PlayerInteractEvent event) {
-
-		if (event.getClickedBlock() != null && event.getClickedBlock().getType().isInteractable()) {
-			return;
-		}
+		Action action = event.getAction();
+		Material block = event.getClickedBlock() == null ? null : event.getClickedBlock().getType();
+		boolean interactive = switch (action) {
+			case RIGHT_CLICK_BLOCK -> block != null && block.isInteractable();
+			// Ordinary mining is handled by the existing break protection.
+			case LEFT_CLICK_BLOCK -> block == Material.NOTE_BLOCK || block == Material.DRAGON_EGG;
+			case PHYSICAL -> true;
+			default -> false;
+		};
 
 		EventResult<?> result = dispatcher.sendPlayerInteracted(
 				new PlayerHandlePaper(event.getPlayer()),
-				new StackHandlePaper(event.getItem()),
-				new InteractAction(event.getAction().isLeftClick(), event.getAction().isRightClick(), event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_AIR));
+				event.getItem() == null ? null : new StackHandlePaper(event.getItem()),
+				new InteractAction(action.isLeftClick(), action.isRightClick(),
+						action == Action.LEFT_CLICK_AIR || action == Action.RIGHT_CLICK_AIR, interactive));
 
 		if (result.consume()) {
 			event.setCancelled(true);

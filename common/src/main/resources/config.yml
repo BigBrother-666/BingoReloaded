@@ -142,6 +142,21 @@ useVoteSystem: true
 # Prevent players from breaking or placing blocks when the game is not running
 preventPlayerGriefing: true
 
+# Protect each Bingo world while waiting, voting and counting down to the actual start.
+# Does not affect worlds outside a session or the grace period during play.
+pregameProtection:
+  enabled: true
+  # Keep passive animals, structure mobs and custom spawns.
+  preventHostileSpawning: true
+  preventMobTargeting: true
+  # Includes PvP and environmental damage. Players in the void return to safety.
+  preventPlayerDamage: true
+  preventMobGriefing: true
+  # Block containers, doors, switches and pressure plates. Bingo menus remain usable.
+  preventBlockInteractions: true
+  # Also apply the above protections during post-game results.
+  protectPostGame: true
+
 # If true, disables changing the player's nametag or name in tab/chat to add the team name. (does not send team packets to players basically).
 disableTeamPrefix: false
 
@@ -192,6 +207,10 @@ voteList:
 
 # The amount of time in seconds before the game will release the players.
 startingCountdownTime: 10
+
+# Set this match's overworld time to 0 when the countdown finishes.
+# If false, leave the clock untouched throughout preparation and play.
+resetTimeOnGameStart: true
 
 # When the game starts everyone will be teleported in a random square radius
 #   between 0 and teleportMaxDistance blocks from 0,0. (no more than 1.000.000 blocks)

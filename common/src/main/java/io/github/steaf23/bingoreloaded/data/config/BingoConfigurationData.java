@@ -87,6 +87,13 @@ public class BingoConfigurationData
         setOptionValueForce(BingoOptions.GAME_RESTART_TIME, name -> config.getInt(name, 20));
         setOptionValueForce(BingoOptions.USE_VOTE_SYSTEM, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.PREVENT_PLAYER_GRIEFING, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREGAME_PROTECTION, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREVENT_HOSTILE_SPAWNING, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREVENT_MOB_TARGETING, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREVENT_PLAYER_DAMAGE, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREVENT_MOB_GRIEFING, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PREVENT_BLOCK_INTERACTIONS, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.PROTECT_POST_GAME, name -> config.getBoolean(name, true));
 		setOptionValueForce(BingoOptions.TELEPORT_TO_LOBBY_AFTER_GAME, name -> config.getBoolean(name, true));
 		setOptionValueForce(BingoOptions.TELEPORT_TO_LOBBY_DELAY, name -> config.getDouble(name, 10.0D));
 		setOptionValueForce(BingoOptions.TELEPORT_TO_LOBBY_SPREAD, name -> config.getInt(name, 5));
@@ -113,6 +120,7 @@ public class BingoConfigurationData
             });
         });
         setOptionValueForce(BingoOptions.STARTING_COUNTDOWN_TIME, name -> config.getInt(name, 10));
+        setOptionValueForce(BingoOptions.RESET_TIME_ON_GAME_START, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.TELEPORT_MAX_DISTANCE, name -> config.getInt(name, 1000000));
         setOptionValueForce(BingoOptions.PLAYER_TELEPORT_STRATEGY, name -> BingoOptions.PlayerTeleportStrategy.valueOf(config.getString(name, "ALL")));
         setOptionValueForce(BingoOptions.TELEPORT_AFTER_DEATH, name -> config.getBoolean(name, true));

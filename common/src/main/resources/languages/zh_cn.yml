@@ -53,6 +53,7 @@ game:
     vote_count: "{0} 名玩家选择 {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} 获得了最高票数！" # 0: vote category, 1: vote item
     no_griefing: "<red>游戏开始前无法放置或破坏方块！"
+    no_block_interaction: "<red>比赛进行时才能与方块互动！"
   start:
     no_players: "由于无人加入游戏，BINGO 游戏无法开始 :("
     already_started: "无法同时进行多场 BINGO 游戏！"

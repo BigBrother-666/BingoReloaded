@@ -17,6 +17,8 @@ public interface WorldHandle {
 
 	void spawnEntity(EntityType type, WorldPosition pos);
 
+	default void clearMobPlayerTargets() {}
+
 	void setStorming(boolean storm);
 	void setTimeOfDay(long time);
 	BiomeType biomeAtPos(WorldPosition pos);

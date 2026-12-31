@@ -171,7 +171,6 @@ public class BingoGame implements GamePhase
         }
 
         world.setStorming(false);
-        world.setTimeOfDay(1000);
 
         // Generate cards
         Set<TaskCard> uniqueCards = CardFactory.generateCardsForGame(this);
@@ -860,6 +859,15 @@ public class BingoGame implements GamePhase
     }
 
     public void onStartingTimerFinished() {
+        if (ended || gameStarted || worldsRetired) {
+            return;
+        }
+        if (config.getOptionValue(BingoOptions.RESET_TIME_ON_GAME_START)) {
+            WorldHandle world = session.getOverworld();
+            if (world != null) {
+                world.setTimeOfDay(0);
+            }
+        }
         matchEvents.started();
         timer.start();
         gameStarted = true;
@@ -976,6 +984,7 @@ public class BingoGame implements GamePhase
             // Only show item task as deathmatch tasks.
             if (deathMatchTask == null) {
                 participant.showCard(null);
+                return action.interactiveBlock() ? EventResult.CONSUME : EventResult.IGNORE;
             } else if (!(deathMatchTask.data() instanceof ItemTask itemTask)) {
                 return EventResult.CONSUME;
             } else {

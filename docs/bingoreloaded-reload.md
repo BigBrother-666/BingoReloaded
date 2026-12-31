@@ -64,6 +64,11 @@
 | --- | --- |
 | `minimumPlayerCount` | 立即重新判断大厅人数。达到门槛时可启动倒计时，人数不足或设为 `0` 时停止自动倒计时。手动暂停的大厅保持暂停。 |
 | `playerWaitTime` | 下一次启动等待倒计时时采用新时长。满足人数条件的现有倒计时继续运行，保留剩余时间。 |
+| `pregameProtection.enabled` | 立即控制每个场次在等待、投票和传送后的开赛倒计时期间的保护。正式开赛时解除，原有的 `gracePeriod` 继续生效。 |
+| `pregameProtection.protectPostGame` | 总开关开启时，控制赛后结算期间是否沿用这些保护。 |
+| `pregameProtection.preventHostileSpawning`、`preventMobTargeting`、`preventPlayerDamage`、`preventMobGriefing` | 分别限制敌对生物生成、生物锁定玩家、玩家受伤和生物破坏地形。各项都在 `pregameProtection` 下，重载后立即生效。 |
+| `pregameProtection.preventBlockInteractions` | 立即限制箱子、门、按钮、压力板等方块交互。玩家仍可使用 Bingo 菜单道具。动作栏提示可在 `languages/<语言>.yml` 的 `game.lobby.no_block_interaction` 中修改。 |
+| `resetTimeOnGameStart` | 独立于保护开关。开赛倒计时结束时读取，开启时将本场主世界的时间设为 `0`。关闭时保持时间自然流逝，重载不会改变已开赛的世界时间。 |
 | `enableDebugLogging`、`disableScoreboardSidebar` | 立即更新日志开关和侧边栏显示。 |
 | `gameRestartTime`、`teleportToLobbyAfterGame.delay` | 下次安排赛后倒计时或传送时读取，单位为秒。 |
 | `resetWorldsAfterGame` | 支持世界重置的 `MULTIPLE` 场次在下一次游戏结束时判断。已安排的重置不会因此取消。 |

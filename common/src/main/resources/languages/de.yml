@@ -52,6 +52,7 @@ game:
     vote_count: "{0} Die Spieler stimmten dafür {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} Hat die meisten Stimmen erhalten!" # 0: vote category, 1: vote item
     no_griefing: "<red>Kein Griefing erlaubt"
+    no_block_interaction: "<red>Du kannst nur während einer Partie mit Blöcken interagieren!"
   start:
     no_players: "Bingo Kann nicht gestartet werden, da noch niemand beigetreten ist :("
     already_started: "Ein Spiel kann nicht gestartet werden, wenn bereits ein Spiel läuft!"

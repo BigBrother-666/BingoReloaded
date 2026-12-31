@@ -69,6 +69,7 @@ import io.github.steaf23.bingoreloaded.settings.gamemode.BingoGamemodes;
 import io.github.steaf23.bingoreloaded.util.bstats.Metrics;
 import io.github.steaf23.bingoreloaded.world.CustomWorldCreator;
 import io.github.steaf23.bingoreloaded.world.PaperWorldResetter;
+import io.github.steaf23.bingoreloaded.world.PregameProtectionListener;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
@@ -146,6 +147,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 		settingsDisplay = new ScoreboardDisplay("lobby");
 
 		bingo.enable();
+		Bukkit.getPluginManager().registerEvents(new PregameProtectionListener(bingo), this);
 		Bukkit.getPluginManager().registerEvents(new InfiniteFireworkRocketListener(
 				player -> InfiniteFireworkRocket.canUse(bingo.getGameManager(), player)), this);
 

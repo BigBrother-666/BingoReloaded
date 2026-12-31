@@ -52,6 +52,7 @@ game:
     vote_count: "{0} игрок(ов) проголосовало за {1}: {2}" # DYNAMIC 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} получило большее число голосов!" # DYNAMIC 0: vote category, 1: vote item
     no_griefing: "Вы не можете размещать или ломать блоки до начала игры!"
+    no_block_interaction: "<red>Взаимодействовать с блоками можно только во время игры!"
   start:
     no_players: "Бинго не смогло начаться, так как не набралось нужное количество игроков..." # DYNAMIC (current unused)
     already_started: "Бинго не смогло начаться, так как уже начата игра!" # DYNAMIC (currently unused)

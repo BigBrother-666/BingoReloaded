@@ -52,6 +52,7 @@ game:
     vote_count: "{0} jogador(es) votaram em {1} {2}" # 0: player count, 1: vote category, 2: vote item
     vote_won: "{0} {1} recebeu o maior número de votos!" # 0: vote category, 1: vote item
     no_griefing: "<red>Você não pode colocar ou quebrar blocos antes do jogo começar!"
+    no_block_interaction: "<red>Você só pode interagir com blocos durante uma partida!"
   start:
     no_players: "O Bingo não pôde ser iniciado, pois ninguém entrou :("
     already_started: "Não é possível iniciar um jogo de Bingo quando um já está ativo!"

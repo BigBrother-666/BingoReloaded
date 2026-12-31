@@ -222,6 +222,7 @@ public class GameManager {
 
 	public void refreshLobbies() {
 		for (BingoSession session : sessions.values()) {
+			session.clearProtectedTargets();
 			if (session.phase() instanceof PregameLobby lobby && !session.isResettingWorlds()) {
 				lobby.refreshConfiguration();
 			}

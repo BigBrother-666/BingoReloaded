@@ -14,6 +14,33 @@ class BingoConfigurationDataTest {
     private final BingoConfigurationData config = new BingoConfigurationData(source);
 
     @Test
+    void lobbyProtectionAndStartTimeCanBeConfiguredIndependentlyOnReload() {
+        var protections = List.of(BingoOptions.PREGAME_PROTECTION, BingoOptions.PREVENT_HOSTILE_SPAWNING,
+                BingoOptions.PREVENT_MOB_TARGETING, BingoOptions.PREVENT_PLAYER_DAMAGE,
+                BingoOptions.PREVENT_MOB_GRIEFING, BingoOptions.PREVENT_BLOCK_INTERACTIONS,
+                BingoOptions.PROTECT_POST_GAME);
+        for (var option : protections) {
+            assertTrue(config.getOptionValue(option));
+            assertSame(option, config.getOptionFromName(option.getConfigName()).orElseThrow());
+        }
+        assertTrue(config.getOptionValue(BingoOptions.RESET_TIME_ON_GAME_START));
+        source.setBoolean("pregameProtection.preventBlockInteractions", false);
+        source.setBoolean("resetTimeOnGameStart", false);
+        assertTrue(config.reload().isEmpty());
+        assertFalse(config.getOptionValue(BingoOptions.PREVENT_BLOCK_INTERACTIONS));
+        assertTrue(config.getOptionValue(BingoOptions.PREVENT_HOSTILE_SPAWNING));
+        assertFalse(config.getOptionValue(BingoOptions.RESET_TIME_ON_GAME_START));
+
+        for (var option : protections) {
+            assertTrue(config.setOptionValueFromString(option, "false"));
+        }
+        source.setBoolean("resetTimeOnGameStart", true);
+        assertTrue(config.reload().isEmpty());
+        assertTrue(config.getOptionValue(BingoOptions.RESET_TIME_ON_GAME_START));
+        for (var option : protections) assertFalse(config.getOptionValue(option));
+    }
+
+    @Test
     void readsLineGoalAndFiltersVoteChoicesIndependently() {
         var goal = BingoOptions.BINGO_LINES_TO_WIN;
         assertEquals(1, config.getOptionValue(goal));
