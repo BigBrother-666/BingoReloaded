@@ -36,11 +36,10 @@ public class PlayerRespawnManager
     }
 
     public Optional<WorldPosition> removeDeadPlayer(UUID playerId) {
-        DeadPlayer player = deadPlayers.remove(playerId);
-        if (player == null) {
-            return Optional.empty();
-        }
+        return Optional.ofNullable(deadPlayers.remove(playerId)).map(DeadPlayer::deathLocation);
+    }
 
-        return Optional.of(player.deathLocation);
+    public Optional<WorldPosition> deathLocation(UUID playerId) {
+        return Optional.ofNullable(deadPlayers.get(playerId)).map(DeadPlayer::deathLocation);
     }
 }

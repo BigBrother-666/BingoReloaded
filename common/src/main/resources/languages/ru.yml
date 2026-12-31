@@ -8,6 +8,8 @@ branding:
 command:
   use: "Использование: {0}" # 0: cmd usage
   bingo:
+    unsafe_destination: "Не удалось безопасно телепортироваться. Повторите попытку."
+    start_teleport_failed: "Игра отменена, так как не удалось безопасно телепортировать игроков."
     tp_unavailable: "Невозможно телепортироваться к этому игроку. Нажмите Tab во время игры, чтобы увидеть доступных игроков."
     no_deathmatch: "Невозможно начать внезапную смерть, пока нет уже начатой игры!" # DYNAMIC
 # Each line supports MiniMessage. Use [] to disable tips for one role.

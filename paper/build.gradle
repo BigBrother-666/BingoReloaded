@@ -6,6 +6,10 @@ plugins {
 }
 
 repositories {
+    maven {
+        url = "https://repo.essentialsx.net/releases/"
+        content { includeGroup "net.essentialsx" }
+    }
     mavenCentral()
     maven {
         name = "papermc-repo"
@@ -20,6 +24,7 @@ repositories {
 }
 
 dependencies {
+    compileOnly("net.essentialsx:EssentialsX:2.21.2") { transitive = false }
     compileOnly "com.github.retrooper:packetevents-spigot:$packet_events_version"
     compileOnly 'me.clip:placeholderapi:2.11.7'
 

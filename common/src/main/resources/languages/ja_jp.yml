@@ -8,6 +8,8 @@ branding:
 command:
   use: "使用方法: {0}"
   bingo:
+    unsafe_destination: "安全にテレポートできません。もう一度お試しください。"
+    start_teleport_failed: "参加者を安全にテレポートできなかったため、ゲームを中止しました。"
     tp_unavailable: "そのプレイヤーにはテレポートできません。試合中に Tab キーを押すと、テレポートできるプレイヤーが表示されます。"
     no_deathmatch: "ゲーム中ではないため、デスマッチを開始できません！"
 # Each line supports MiniMessage. Use [] to disable tips for one role.

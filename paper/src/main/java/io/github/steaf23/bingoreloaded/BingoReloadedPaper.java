@@ -118,7 +118,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 	@Override
 	public void onLoad() {
 		this.platform = new PaperServerSoftware(this);
-		PlatformResolver.set(new PaperServerSoftware(this));
+		PlatformResolver.set(platform);
 
 		PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
 		PacketEvents.getAPI().getSettings().reEncodeByDefault(false)
@@ -142,6 +142,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 
 	@Override
 	public void onEnable() {
+        platform.setupSafeDestinations();
 		this.menuBoard = new MenuBoardPaper(platform, this);
 		gameDisplay = new ScoreboardDisplay("game");
 		settingsDisplay = new ScoreboardDisplay("lobby");

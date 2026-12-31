@@ -8,6 +8,8 @@ command:
   use: "Usage: {0}" # 0: cmd usage
   bingo:
     leave_return_failed: "Could not return you from the Bingo world."
+    unsafe_destination: "Could not teleport safely. Please try again."
+    start_teleport_failed: "Game cancelled because players could not be teleported safely."
     tp_unavailable: "Cannot teleport to that player. Press Tab during a game to see available players."
     no_deathmatch: "Cannot start a death match when there is no game active!" # DYNAMIC
 # Each line supports MiniMessage. Use [] to disable tips for one role.

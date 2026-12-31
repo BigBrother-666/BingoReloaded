@@ -216,6 +216,9 @@ resetTimeOnGameStart: true
 #   between 0 and teleportMaxDistance blocks from 0,0. (no more than 1.000.000 blocks)
 teleportMaxDistance: 1000000
 
+# On Paper, installing EssentialsX enables safe surface starts without glass platforms.
+# A group that cannot find safe ground in 10 attempts cancels the match.
+# Without EssentialsX the original starting platforms are used.
 # Decide whether to teleport players:
 #   - everyone together (ALL),
 #   - everyone apart (ALONE),
@@ -239,7 +242,7 @@ GoUpWand:
   platformLifetime: 10 # time in seconds that placed platforms will stay before disappearing.
 
 # The period of time (in seconds) at the start of the game when a player is protected from any damage
-#   also determines the time after which the spawn platform will disappear.
+#   also determines when the spawn platform disappears if one was used.
 gracePeriod: 30
 
 # If true, items from "Obtain Item" tasks will be consumed from the player's inventory when it's completed.

@@ -25,6 +25,8 @@ import java.util.function.Consumer;
  */
 public interface ServerSoftware {
 
+	default @Nullable SafeDestinations safeDestinations() { return null; }
+
 	/**
 	 * Should be called to get a resource directly embedded in the jar.
 	 */

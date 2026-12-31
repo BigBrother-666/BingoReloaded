@@ -6,7 +6,6 @@ import io.github.steaf23.bingoreloaded.data.helper.SerializablePlayer;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
 import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
-import io.github.steaf23.bingoreloaded.lib.world.BlockHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -73,10 +72,13 @@ final class ResetPlayerReturn {
         BingoLobby lobby = manager.getLobbyData().getCreatedLobby();
         if (lobby != null && outsideBingo(lobby.spawnPosition())) {
             int spread = manager.getGameConfig().getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_SPREAD);
-            return BlockHelper.getRandomPosWithinRange(lobby.spawnPosition(), spread, spread);
+            WorldPosition safe = lobby.destination(manager.getPlatform().safeDestinations(), spread);
+            if (safe != null) return safe;
         }
         String name = manager.getGameConfig().getOptionValue(BingoOptions.DEFAULT_WORLD_NAME);
         WorldHandle world = manager.getPlatform().getWorld(name);
-        return world != null && manager.getSessionFromWorld(world) == null ? world.spawnPoint() : null;
+        if (world == null || manager.getSessionFromWorld(world) != null) return null;
+        var safety = manager.getPlatform().safeDestinations();
+        return safety == null ? world.spawnPoint() : safety.nearby(world.spawnPoint());
     }
 }

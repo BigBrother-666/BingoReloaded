@@ -8,6 +8,8 @@ branding:
 command:
   use: "Gebruik: {0}" # 0: cmd usage
   bingo:
+    unsafe_destination: "Veilig teleporteren is mislukt. Probeer het opnieuw."
+    start_teleport_failed: "Het spel is geannuleerd omdat de spelers niet veilig konden worden geteleporteerd."
     tp_unavailable: "Je kunt niet naar die speler teleporteren. Druk tijdens een spel op Tab om de beschikbare spelers te zien."
     no_deathmatch: "Er kan geen deathmatch gestart worden als er geen bingo spel loopt!"
 # Each line supports MiniMessage. Use [] to disable tips for one role.

@@ -122,7 +122,7 @@ public class BingoAction extends ActionTree {
 		});
 
 
-		this.addSubAction(new TeleportAction(player -> {
+		this.addSubAction(new TeleportAction(gameManager.getPlatform()::safeDestinations, player -> {
 			BingoSession session = getSessionFromUser(player);
 			if (session == null || !session.isRunning()) {
 				return List.of();

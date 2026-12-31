@@ -106,7 +106,7 @@ public class EventListenerPaper implements Listener {
 	}
 
 	// We need the game manager to handle us first to make sure no player information gets lost by accident.
-	@EventHandler(priority = EventPriority.HIGHEST)
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void handlePlayerTeleportEvent(final PlayerTeleportEvent event) {
 		EventResult<?> result = dispatcher.sendPlayerTeleport(
 				new PlayerHandlePaper(event.getPlayer()),
@@ -115,6 +115,9 @@ public class EventListenerPaper implements Listener {
 
 		if (result.consume()) {
 			event.setCancelled(true);
+		} else if (result.data() instanceof EventResults.PlayerMoveResult move
+				&& move.overwritePosition() && move.newPosition() != null) {
+			event.setTo(PaperApiHelper.locationFromWorldPos(move.newPosition()));
 		}
 	}
 

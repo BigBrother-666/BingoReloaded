@@ -5,6 +5,8 @@ import io.github.steaf23.bingoreloaded.lib.action.ActionResult;
 import io.github.steaf23.bingoreloaded.lib.action.ActionTree;
 import io.github.steaf23.bingoreloaded.lib.api.ActionUser;
 import io.github.steaf23.bingoreloaded.lib.api.PlayerGamemode;
+import io.github.steaf23.bingoreloaded.lib.api.SafeDestinations;
+import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.team.BingoTeam;
@@ -15,12 +17,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 final class TeleportAction extends ActionTree {
 	private final Function<PlayerHandle, List<PlayerHandle>> resolveTargets;
 
-	TeleportAction(Function<PlayerHandle, List<PlayerHandle>> resolveTargets) {
+	TeleportAction(Supplier<SafeDestinations> safety, Function<PlayerHandle, List<PlayerHandle>> resolveTargets) {
 		super("tp", List.of());
 		this.resolveTargets = resolveTargets;
 		addUsage("<playername>");
@@ -35,7 +38,20 @@ final class TeleportAction extends ActionTree {
 			var target = resolveTargets.apply(player).stream()
 					.filter(p -> p.playerName().equalsIgnoreCase(args[0]))
 					.findFirst();
-			if (target.isEmpty() || !player.teleportBlocking(target.get().position())) {
+			if (target.isEmpty()) {
+				BingoMessage.TP_UNAVAILABLE.sendToAudience(player, NamedTextColor.RED);
+				return ActionResult.ERROR_REPORTED;
+			}
+			WorldPosition destination = target.get().position();
+			SafeDestinations finder = safety.get();
+			if (finder != null && player.gamemode() != PlayerGamemode.SPECTATOR) {
+				destination = finder.nearby(destination);
+				if (destination == null) {
+					BingoMessage.UNSAFE_DESTINATION.sendToAudience(player, NamedTextColor.RED);
+					return ActionResult.ERROR_REPORTED;
+				}
+			}
+			if (!player.teleportBlocking(destination)) {
 				BingoMessage.TP_UNAVAILABLE.sendToAudience(player, NamedTextColor.RED);
 				return ActionResult.ERROR_REPORTED;
 			}

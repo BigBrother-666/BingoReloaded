@@ -9,6 +9,8 @@ command:
   use: "使用方法: {0}" # 0: cmd usage
   bingo:
     leave_return_failed: "暂时无法离开 Bingo 比赛世界。"
+    unsafe_destination: "无法安全传送，请稍后重试。"
+    start_teleport_failed: "无法安全传送参赛玩家，本局已取消。"
     tp_unavailable: "无法传送到该玩家。请在比赛中按 Tab 查看可传送的玩家。"
     no_deathmatch: "非游戏期间无法启动死亡竞赛！"
 # 开场提示仅发给本场玩家。每行支持 MiniMessage，列表设为 [] 可关闭对应身份的提示。

@@ -41,6 +41,23 @@ import java.util.function.Consumer;
 public class PaperServerSoftware implements ServerSoftware {
 
 	private final JavaPlugin plugin;
+	private SafeDestinations destinations;
+
+	public void setupSafeDestinations() {
+		var essentials = Bukkit.getPluginManager().getPlugin("Essentials");
+		if (essentials == null || !essentials.isEnabled()) return;
+		try {
+			destinations = new EssentialsDestinations(plugin, essentials);
+			plugin.getLogger().info("Using EssentialsX for safe teleports and platform-free starts.");
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException error) {
+			plugin.getComponentLogger().warn("Incompatible Essentials API, using original Bingo teleports.", error);
+		}
+	}
+
+	@Override
+	public @Nullable SafeDestinations safeDestinations() {
+		return destinations;
+	}
 
 	public PaperServerSoftware(JavaPlugin plugin) {
 		this.plugin = plugin;

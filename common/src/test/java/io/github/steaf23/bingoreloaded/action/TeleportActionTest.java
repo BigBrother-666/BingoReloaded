@@ -3,6 +3,7 @@ package io.github.steaf23.bingoreloaded.action;
 import io.github.steaf23.bingoreloaded.lib.action.ActionResult;
 import io.github.steaf23.bingoreloaded.lib.action.ActionTree;
 import io.github.steaf23.bingoreloaded.lib.api.PlayerGamemode;
+import io.github.steaf23.bingoreloaded.lib.api.SafeDestinations;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
 import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
@@ -32,8 +33,26 @@ class TeleportActionTest {
 	private final PlayerHandle bob = player("Bob", red, PlayerGamemode.SURVIVAL);
 	private final PlayerHandle carol = player("Carol", blue, PlayerGamemode.SURVIVAL);
 	private final PlayerHandle viewer = player("Viewer", null, PlayerGamemode.SPECTATOR);
+	private SafeDestinations safety;
 	private final ActionTree bingo = new ActionTree("bingo", List.of()).addSubAction(
-			new TeleportAction(player -> TeleportAction.targets(player, online, participants)));
+			new TeleportAction(() -> safety, player -> TeleportAction.targets(player, online, participants)));
+
+	@Test
+	void resolvesTeammatesNearTheirCurrentHeightButSpectatorsStillTeleportDirectly() {
+		var safe = bob.position().clone().setY(-40).moveXBlocks(1);
+		var results = new ArrayList<>(List.of(safe));
+		safety = (SafeDestinations) Proxy.newProxyInstance(getClass().getClassLoader(),
+				new Class<?>[]{SafeDestinations.class}, (proxy, method, args) -> {
+					assertEquals("nearby", method.getName());
+					assertSame(bob.position(), args[0]);
+					return results.isEmpty() ? null : results.removeFirst();
+				});
+		assertEquals(ActionResult.SUCCESS, bingo.execute(alice, "tp", "Bob"));
+		assertEquals(ActionResult.ERROR_REPORTED, bingo.execute(alice, "tp", "Bob"));
+		assertEquals(ActionResult.ERROR_REPORTED, bingo.execute(alice, "tp", "Carol"));
+		assertEquals(ActionResult.SUCCESS, bingo.execute(viewer, "tp", "Carol"));
+		assertEquals(List.of(safe, carol.position()), teleports);
+	}
 
 	@Test
 	void completionUsesCurrentSenderAndOnlyTheFirstArgument() {

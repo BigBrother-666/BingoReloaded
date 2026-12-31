@@ -29,7 +29,6 @@ import io.github.steaf23.bingoreloaded.lib.api.player.SharedDisplay;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
 import io.github.steaf23.bingoreloaded.lib.event.EventResults;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
-import io.github.steaf23.bingoreloaded.lib.world.BlockHelper;
 import io.github.steaf23.bingoreloaded.menu.BingoGameInfoMenu;
 import io.github.steaf23.bingoreloaded.player.BingoParticipant;
 import io.github.steaf23.bingoreloaded.player.BingoPlayer;
@@ -318,18 +317,11 @@ public class BingoSession implements ForwardingAudience
 				int spread = config.getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_SPREAD);
 				delaySeconds = Math.min(delaySeconds, gameRestartTime);
 
+				Runnable sendPlayers = () -> getPlayersInWorld().forEach(p -> teleportToLobby(p, lobby, spread));
 				if (delaySeconds > 0.0) {
-					gameManager.getPlatform().runTask((long) (delaySeconds * BingoReloaded.ONE_SECOND), t -> {
-						getPlayersInWorld().forEach(p -> {
-							WorldPosition pos = BlockHelper.getRandomPosWithinRange(lobby.spawnPosition(), spread, spread);
-							p.teleportAsync(pos);
-						});
-					});
+					gameManager.getPlatform().runTask((long) (delaySeconds * BingoReloaded.ONE_SECOND), t -> sendPlayers.run());
 				} else {
-					getPlayersInWorld().forEach(p -> {
-						WorldPosition pos = BlockHelper.getRandomPosWithinRange(lobby.spawnPosition(), spread, spread);
-						p.teleportAsync(pos);
-					});
+					sendPlayers.run();
 				}
 			}
 		}
@@ -367,6 +359,15 @@ public class BingoSession implements ForwardingAudience
         teamManager.handleSettingsUpdated(newSettings);
     }
 
+    private void teleportToLobby(PlayerHandle player, BingoLobby lobby, int spread) {
+        WorldPosition destination = lobby.destination(gameManager.getPlatform().safeDestinations(), spread);
+        if (destination == null) {
+            BingoMessage.UNSAFE_DESTINATION.sendToAudience(player, NamedTextColor.RED);
+            return;
+        }
+        player.teleportAsync(destination);
+    }
+
     public void addPlayer(PlayerHandle player) {
         onPlayerJoinedSessionWorld(player);
 
@@ -376,7 +377,7 @@ public class BingoSession implements ForwardingAudience
 
 			int spread = config.getOptionValue(BingoOptions.TELEPORT_TO_LOBBY_SPREAD);
 			if (config.getOptionValue(BingoOptions.CONFIGURATION) == BingoOptions.PluginConfiguration.SINGULAR && lobby != null && lobby.spawnPosition() != null) {
-				player.teleportAsync(BlockHelper.getRandomPosWithinRange(lobby.spawnPosition(), spread, spread));
+				teleportToLobby(player, lobby, spread);
 			}
 		}
         BingoReloaded.sendResourcePack(player);

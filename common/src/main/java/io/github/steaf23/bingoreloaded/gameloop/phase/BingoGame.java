@@ -20,6 +20,7 @@ import io.github.steaf23.bingoreloaded.lib.api.InteractAction;
 import io.github.steaf23.bingoreloaded.lib.api.PlatformResolver;
 import io.github.steaf23.bingoreloaded.lib.api.PlayerGamemode;
 import io.github.steaf23.bingoreloaded.lib.api.PotionEffectInstance;
+import io.github.steaf23.bingoreloaded.lib.api.SafeDestinations;
 import io.github.steaf23.bingoreloaded.lib.api.ServerSoftware;
 import io.github.steaf23.bingoreloaded.lib.api.StatusEffectType;
 import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
@@ -62,6 +63,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
@@ -71,6 +73,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 public class BingoGame implements GamePhase
@@ -176,8 +179,93 @@ public class BingoGame implements GamePhase
         Set<TaskCard> uniqueCards = CardFactory.generateCardsForGame(this);
 
         BingoMessage.GIVE_CARDS.sendToAudience(session);
-        teleportPlayersToStart(world);
+        SafeDestinations safety = platform.safeDestinations();
+        if (safety == null) {
+            teleportPlayersToStart(world);
+        } else if (startPosition != null || config.getOptionValue(BingoOptions.PLAYER_TELEPORT_STRATEGY)
+                != BingoOptions.PlayerTeleportStrategy.NONE) {
+            startOnSurface(world, safety, uniqueCards);
+            return;
+        }
+        finishSetup(uniqueCards);
+    }
 
+    private void startOnSurface(WorldHandle world, SafeDestinations safety, Set<TaskCard> cards) {
+        var locations = new StartLocations(safety, world, config.getOptionValue(BingoOptions.TELEPORT_MAX_DISTANCE),
+                this::preparing);
+        var groups = new ArrayList<Collection<BingoParticipant>>();
+        if (startPosition != null) {
+            groups.add(teamManager.getParticipants());
+        } else {
+            switch (config.getOptionValue(BingoOptions.PLAYER_TELEPORT_STRATEGY)) {
+                case ALL -> groups.add(teamManager.getParticipants());
+                case TEAM -> teamManager.getActiveTeams().forEach(team -> groups.add(team.getMembers()));
+                case ALONE -> teamManager.getParticipants().forEach(player -> groups.add(List.of(player)));
+                case NONE -> { }
+            }
+        }
+
+        // Resolve all groups before moving anyone. Keep the session in the protected pre-start phase.
+        Map<UUID, WorldPosition> plan = new HashMap<>();
+        List<CompletableFuture<Void>> requests = new ArrayList<>();
+        for (var group : groups) {
+            var players = group.stream().filter(p -> p.sessionPlayer().isPresent()).toList();
+            if (players.isEmpty()) continue;
+            requests.add(locations.find(players.size(), startPosition).thenAccept(spots -> {
+                for (int i = 0; i < spots.size(); i++) plan.put(players.get(i).getId(), spots.get(i));
+            }));
+        }
+        CompletableFuture.allOf(requests.toArray(CompletableFuture[]::new)).thenRun(() -> {
+            if (!preparing()) return;
+            teleportToPreparedSpawns(plan, safety);
+            if (preparing()) finishSetup(cards);
+        }).exceptionally(failure -> {
+            if (preparing()) {
+                platform.getComponentLogger().error("Could not start Bingo in " + session.worldName(), failure);
+                BingoMessage.START_TELEPORT_FAILED.sendToAudience(session.worldAudience(), NamedTextColor.RED);
+                end(null, MatchEndReason.ERROR);
+            }
+            return null;
+        });
+    }
+
+    private void teleportToPreparedSpawns(Map<UUID, WorldPosition> plan, SafeDestinations safety) {
+        var participants = teamManager.getActiveTeams().getAllOnlineParticipants();
+        if (participants.isEmpty()) throw new IllegalStateException("No players left during spawn preparation");
+        // Other groups may have taken several seconds to load. Recheck all columns before moving anyone.
+        for (BingoParticipant participant : participants) {
+            if (participant.sessionPlayer().isEmpty()) continue;
+            WorldPosition planned = plan.get(participant.getId());
+            WorldPosition checked = planned == null ? null : safety.surface(planned);
+            if (checked == null || checked.x() != planned.x() || checked.z() != planned.z()) {
+                throw new IllegalStateException("No safe spawn for " + participant.getName());
+            }
+            plan.put(participant.getId(), checked);
+        }
+        for (BingoParticipant participant : participants) {
+            if (!preparing()) return;
+            PlayerHandle player = participant.sessionPlayer().orElse(null);
+            if (player == null) continue;
+            WorldPosition destination = plan.get(participant.getId());
+            // Chunks are loaded, so Paper can report the result synchronously.
+            if (!player.teleportBlocking(destination)) {
+                throw new IllegalStateException("Start teleport cancelled for " + player.playerName());
+            }
+            WorldPosition actual = player.position();
+            if (!actual.world().uniqueId().equals(destination.world().uniqueId()) || !session.hasPlayer(player)
+                    || actual.x() != destination.x() || actual.y() != destination.y() || actual.z() != destination.z()) {
+                throw new IllegalStateException("Unexpected start location for " + player.playerName());
+            }
+            player.setRespawnPoint(actual, true);
+            playerSpawnPoints.put(player.uniqueId(), actual);
+        }
+    }
+
+    private boolean preparing() {
+        return !ended && !worldsRetired && session.phase() == this;
+    }
+
+    private void finishSetup(Set<TaskCard> uniqueCards) {
         // Show settings to player inside a hover message
         Component hoverMessage = Component.text()
                 .append(BingoMessage.OPTIONS_GAMEMODE.asPhrase()).append(Component.text(": "))
@@ -341,8 +429,6 @@ public class BingoGame implements GamePhase
         // If the starting timer was still running
         if (startingTimer != null) {
             startingTimer.stop();
-        } else {
-            ConsoleMessenger.bug("Could not stop the starting timer. This means something bad happened when ending a game, reload the plugin to continue without problems", this);
         }
         BingoPlayerSender.sendMessage(timer.getTimeDisplayMessage(false), session.worldAudience());
         timer.stop();
@@ -561,8 +647,23 @@ public class BingoGame implements GamePhase
 
     public void teleportPlayerAfterDeath(PlayerHandle player) {
         if (player == null) return;
-        respawnManager.removeDeadPlayer(player.uniqueId()).ifPresentOrElse(player::teleportAsync,
-                () -> BingoMessage.RESPAWN_EXPIRED.sendToAudience(player, NamedTextColor.RED));
+        WorldPosition death = respawnManager.deathLocation(player.uniqueId()).orElse(null);
+        if (death == null) {
+            BingoMessage.RESPAWN_EXPIRED.sendToAudience(player, NamedTextColor.RED);
+            return;
+        }
+        SafeDestinations safety = platform.safeDestinations();
+        if (safety == null) {
+            respawnManager.removeDeadPlayer(player.uniqueId());
+            player.teleportAsync(death);
+            return;
+        }
+        WorldPosition safe = safety.nearby(death);
+        if (safe == null || !player.teleportBlocking(safe)) {
+            BingoMessage.UNSAFE_DESTINATION.sendToAudience(player, NamedTextColor.RED);
+            return;
+        }
+        respawnManager.removeDeadPlayer(player.uniqueId());
     }
 
     public static void spawnPlatform(WorldPosition platformLocation, int size, boolean clearArea) {
@@ -848,14 +949,21 @@ public class BingoGame implements GamePhase
             bingoPlayer.giveEffects(settings.effects(), 0);
         }
 
-        boolean correctRespawnPoint = !isBedSpawn && !isAnchorSpawn && player.respawnPoint() == null;
-        if (correctRespawnPoint && playerSpawnPoints.containsKey(bingoPlayer.getId())) {
-            WorldPosition newSpawnLocation = playerSpawnPoints.get(bingoPlayer.getId());
-            player.setRespawnPoint(newSpawnLocation, true);
-            return EventResults.playerRespawnResult(false, true, newSpawnLocation);
-        } else {
+        WorldPosition spawn = playerSpawnPoints.get(bingoPlayer.getId());
+        if (isBedSpawn || isAnchorSpawn || spawn == null) {
             return EventResults.playerRespawnResult(false, false, null);
         }
+        SafeDestinations safety = platform.safeDestinations();
+        if (safety != null) {
+            // The original surface may have been mined or built over during the match.
+            spawn = safety.surface(spawn);
+            if (spawn == null) return EventResults.playerRespawnResult(false, false, null);
+            playerSpawnPoints.put(bingoPlayer.getId(), spawn);
+        } else if (player.respawnPoint() != null) {
+            return EventResults.playerRespawnResult(false, false, null);
+        }
+        player.setRespawnPoint(spawn, true);
+        return EventResults.playerRespawnResult(false, true, spawn);
     }
 
     public void onStartingTimerFinished() {

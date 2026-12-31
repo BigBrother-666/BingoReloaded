@@ -659,7 +659,7 @@ public class AutoBingoAction extends DeferredAction {
 			return ActionResult.IGNORED;
 		}
 		if (!manager.teleportPlayerToSession(player, worldName)) {
-			sendFailed("Could not teleport player to invalid world.", worldName);
+			sendFailed("Could not enter the game world. Check world availability, safe spawn and teleport restrictions.", worldName);
 			return ActionResult.IGNORED;
 		}
 		sendSuccess("Teleported " + playerName + " to " + worldName, worldName);

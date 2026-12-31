@@ -41,6 +41,8 @@ public enum BingoMessage
     NO_DEATHMATCH("command.bingo.no_deathmatch"),
     LEAVE_RETURN_FAILED("command.bingo.leave_return_failed"),
     TP_UNAVAILABLE("command.bingo.tp_unavailable"),
+    UNSAFE_DESTINATION("command.bingo.unsafe_destination"),
+    START_TELEPORT_FAILED("command.bingo.start_teleport_failed"),
     DURATION("game.timer.duration"),
     TIME_LEFT("game.timer.time_left"),
     SETTINGS_UPDATED("game.lobby.settings_updated"),

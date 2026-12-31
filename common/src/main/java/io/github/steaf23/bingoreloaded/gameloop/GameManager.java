@@ -2,6 +2,7 @@ package io.github.steaf23.bingoreloaded.gameloop;
 
 import io.github.steaf23.bingoreloaded.api.BingoEventListener;
 import io.github.steaf23.bingoreloaded.data.BingoLobbyData;
+import io.github.steaf23.bingoreloaded.data.BingoMessage;
 import io.github.steaf23.bingoreloaded.data.PlayerSerializationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoConfigurationData;
 import io.github.steaf23.bingoreloaded.data.config.BingoOptions;
@@ -18,6 +19,7 @@ import io.github.steaf23.bingoreloaded.lib.api.WorldHandle;
 import io.github.steaf23.bingoreloaded.lib.api.WorldPosition;
 import io.github.steaf23.bingoreloaded.lib.api.player.PlayerHandle;
 import io.github.steaf23.bingoreloaded.lib.event.EventResult;
+import io.github.steaf23.bingoreloaded.lib.event.EventResults;
 import io.github.steaf23.bingoreloaded.lib.util.ConsoleMessenger;
 import io.github.steaf23.bingoreloaded.lib.util.DebugLogger;
 import io.github.steaf23.bingoreloaded.matchlog.MatchLogService;
@@ -272,8 +274,7 @@ public class GameManager {
 			return false;
 		}
 
-		bingoWorld.teleportPlayer(player);
-		return true;
+		return bingoWorld.teleportPlayer(player);
 	}
 
 	public @Nullable BingoSession getSessionOfPlayer(PlayerHandle player) {
@@ -334,6 +335,20 @@ public class GameManager {
 			return EventResult.IGNORE;
 		}
 
+		// Other plugins can also send players directly into a dedicated pregame world.
+		// Resolve their destination before changing either session or saving player data.
+		var safety = getPlatform().safeDestinations();
+		WorldPosition entry = null;
+		if (safety != null && targetSession != null && targetSession.phase() instanceof PregameLobby
+				&& config.getOptionValue(BingoOptions.CONFIGURATION) == BingoOptions.PluginConfiguration.MULTIPLE
+				&& targetWorld.uniqueId().equals(targetSession.getOverworld().uniqueId())) {
+			entry = safety.surface(toPos);
+			if (entry == null) {
+				BingoMessage.UNSAFE_DESTINATION.sendToAudience(player);
+				return EventResult.CONSUME;
+			}
+		}
+
 		boolean savePlayerInformation = config.getOptionValue(BingoOptions.SAVE_PLAYER_INFORMATION);
 
 		boolean cancel = false;
@@ -383,11 +398,22 @@ public class GameManager {
 				DebugLogger.addLog("Player teleported from one session to a different one(must be source session?) !");
 			}
 
-			// set spawn point of player in session world
-			player.setRespawnPoint(targetSession.getOverworld().spawnPoint(), true);
+			if (safety == null) {
+				player.setRespawnPoint(targetSession.getOverworld().spawnPoint(), true);
+			} else if (entry != null) {
+				WorldPosition spawn = entry;
+				getPlatform().runTask(task -> {
+					var online = getPlatform().getPlayerFromUniqueId(player.uniqueId());
+					if (online != null && targetSession.phase() instanceof PregameLobby && targetSession.hasPlayer(online)
+							&& online.world().uniqueId().equals(spawn.world().uniqueId())) {
+						online.setRespawnPoint(spawn, true);
+					}
+				});
+			}
 			targetSession.addPlayer(player);
 		}
 
+		if (entry != null) return EventResults.playerMoveResult(false, true, entry);
 		return new EventResult<>(cancel, null);
 	}
 
