@@ -525,7 +525,10 @@ public class BingoGame implements GamePhase
                 BingoMessage.bingoLines(settings.bingoLinesToWin()));
         for (BingoParticipant member : team.getMembers()) {
             member.takeEffects(false);
-            member.sessionPlayer().ifPresent(player -> player.setGamemode(PlayerGamemode.SPECTATOR));
+            member.sessionPlayer().ifPresent(player -> {
+                player.setGamemode(PlayerGamemode.SPECTATOR);
+                sendSpectatorTips(player);
+            });
         }
         checkRemainingTeams();
     }
