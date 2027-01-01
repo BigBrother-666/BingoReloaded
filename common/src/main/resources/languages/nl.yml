@@ -75,6 +75,7 @@ game:
   player:
     left_game: "{0} heeft het Bingo-spel verlaten."
     will_spectate: "{0} heeft het team verlaten en kijkt mee zodra het spel begint."
+    command_blocked: "Dit commando is niet toegestaan tijdens het spel."
     started_spectating: "{0} is als toeschouwer toegetreden."
     leave: "je bent uit het spel verwijderd, gebruik {0} om weer mee te kunnen doen" # 0: /bingo command
     no_start: "Het spel is nog niet begonnen!"

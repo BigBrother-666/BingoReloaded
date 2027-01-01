@@ -88,6 +88,10 @@ public class BingoOptions {
 			.withEditUpdate(ConfigurationOption.EditUpdateTime.AFTER_GAME);
 	public static final ConfigurationOption<Boolean> USE_VOTE_SYSTEM = new BooleanOption("useVoteSystem");
 	public static final ConfigurationOption<Boolean> PREVENT_PLAYER_GRIEFING = new BooleanOption("preventPlayerGriefing");
+	public static final ConfigurationOption<Boolean> COMMAND_RESTRICTIONS = new BooleanOption("commandRestrictions.enabled");
+	public static final ConfigurationOption<Boolean> RESTRICT_SPECTATORS = new BooleanOption("commandRestrictions.restrictSpectators");
+	public static final ConfigurationOption<CommandRestrictionMatcher> BLOCKED_COMMANDS = new NonSerializableOption<>("commandRestrictions.blockedCommands");
+
 	public static final ConfigurationOption<Boolean> PREGAME_PROTECTION = new BooleanOption("pregameProtection.enabled");
 	public static final ConfigurationOption<Boolean> PREVENT_HOSTILE_SPAWNING = new BooleanOption("pregameProtection.preventHostileSpawning");
 	public static final ConfigurationOption<Boolean> PREVENT_MOB_TARGETING = new BooleanOption("pregameProtection.preventMobTargeting");

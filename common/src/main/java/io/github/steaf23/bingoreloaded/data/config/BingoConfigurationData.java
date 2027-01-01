@@ -87,6 +87,10 @@ public class BingoConfigurationData
         setOptionValueForce(BingoOptions.GAME_RESTART_TIME, name -> config.getInt(name, 20));
         setOptionValueForce(BingoOptions.USE_VOTE_SYSTEM, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.PREVENT_PLAYER_GRIEFING, name -> config.getBoolean(name, true));
+        setOptionValueForce(BingoOptions.COMMAND_RESTRICTIONS, name -> config.getBoolean(name, false));
+        setOptionValueForce(BingoOptions.RESTRICT_SPECTATORS, name -> config.getBoolean(name, false));
+        setOptionValueForce(BingoOptions.BLOCKED_COMMANDS, name -> new CommandRestrictionMatcher(config.getList(name, TagDataType.STRING)));
+
         setOptionValueForce(BingoOptions.PREGAME_PROTECTION, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.PREVENT_HOSTILE_SPAWNING, name -> config.getBoolean(name, true));
         setOptionValueForce(BingoOptions.PREVENT_MOB_TARGETING, name -> config.getBoolean(name, true));

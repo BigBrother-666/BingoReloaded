@@ -9,6 +9,7 @@ import io.github.steaf23.bingoreloaded.action.BingoAction;
 import io.github.steaf23.bingoreloaded.action.BingoConfigAction;
 import io.github.steaf23.bingoreloaded.action.BotCommandAction;
 import io.github.steaf23.bingoreloaded.action.CommandTemplate;
+import io.github.steaf23.bingoreloaded.action.CommandRestrictionListener;
 import io.github.steaf23.bingoreloaded.action.TeamChatCommand;
 import io.github.steaf23.bingoreloaded.api.CardDisplayInfo;
 import io.github.steaf23.bingoreloaded.api.CardMenu;
@@ -148,6 +149,7 @@ public class BingoReloadedPaper extends JavaPlugin implements BingoReloadedRunti
 		settingsDisplay = new ScoreboardDisplay("lobby");
 
 		bingo.enable();
+		Bukkit.getPluginManager().registerEvents(new CommandRestrictionListener(bingo), this);
 		Bukkit.getPluginManager().registerEvents(new PregameProtectionListener(bingo), this);
 		Bukkit.getPluginManager().registerEvents(new InfiniteFireworkRocketListener(
 				player -> InfiniteFireworkRocket.canUse(bingo.getGameManager(), player)), this);

@@ -75,6 +75,7 @@ game:
   player:
     left_game: "{0} a quitté la partie de Bingo."
     will_spectate: "{0} a quitté son équipe et observera la partie dès son début."
+    command_blocked: "Cette commande est interdite pendant la partie."
     started_spectating: "{0} a rejoint la partie en tant que spectateur."
     leave: "Vous avez été enlevé de la partie avec succès, utilisez {0} pour revenir :D" # 0: /bingo command
     no_start: "La partie n'a pas encore commencée!"

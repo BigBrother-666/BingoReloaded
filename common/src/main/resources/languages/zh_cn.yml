@@ -77,6 +77,7 @@ game:
     leave: "你离开了游戏！" # 0: /bingo command
     left_game: "{0} 退出了 Bingo 游戏。"
     will_spectate: "{0} 退出了队伍，将在游戏开始后旁观。"
+    command_blocked: "游戏期间禁止使用该指令！"
     started_spectating: "{0} 已加入旁观。"
     no_start: "游戏还未开始！"
     no_card: "无法找到你的卡片！"

@@ -96,6 +96,19 @@ leaderboard:
   onlyUsePresetCategories: false
 
 # ==========================================================================
+#    Command Restrictions (Paper)
+# ==========================================================================
+# Applies after the starting countdown, including while paused.
+# Bypass permission: bingo.commandrestriction.bypass (OP by default).
+commandRestrictions:
+  enabled: false
+  restrictSpectators: false
+  # Use command names without a slash. List aliases separately.
+  # "tp" includes "minecraft:tp" but not "tpa". "bingo vote" only blocks that subcommand.
+  # Specify "essentials:warp" to restrict only that namespaced spelling.
+  blockedCommands: [home, sethome, back, spawn, tpa, tpaccept, warp, rtp, fly, heal, feed, gamemode]
+
+# ==========================================================================
 #    Event Commands
 # ==========================================================================
 # Configurable commands sent at different times during a game. All command events can have 0 (empty: '' or []), 1 ('simple command') or multiple commands in a list (['command_1', 'command_2'])

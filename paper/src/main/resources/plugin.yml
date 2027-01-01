@@ -18,6 +18,10 @@ permissions:
     children:
       bingo.player: true
 
+  bingo.commandrestriction.bypass:
+    description: Bypass command restrictions during a game.
+    default: op
+
   bingo.admin:
     description: Access all commands and features.
     default: op

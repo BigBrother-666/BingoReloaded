@@ -14,6 +14,24 @@ class BingoConfigurationDataTest {
     private final BingoConfigurationData config = new BingoConfigurationData(source);
 
     @Test
+    void commandRestrictionsAreDisabledByDefaultAndReloadTogether() {
+        assertFalse(config.getOptionValue(BingoOptions.COMMAND_RESTRICTIONS));
+        assertFalse(config.getOptionValue(BingoOptions.RESTRICT_SPECTATORS));
+        source.setBoolean("commandRestrictions.enabled", true);
+        source.setBoolean("commandRestrictions.restrictSpectators", true);
+        source.setList("commandRestrictions.blockedCommands", TagDataType.STRING, List.of("home"));
+        assertTrue(config.reload().isEmpty());
+        assertTrue(config.getOptionValue(BingoOptions.COMMAND_RESTRICTIONS));
+        assertTrue(config.getOptionValue(BingoOptions.RESTRICT_SPECTATORS));
+        assertTrue(config.getOptionValue(BingoOptions.BLOCKED_COMMANDS).matches("/home base"));
+
+        source.setList("commandRestrictions.blockedCommands", TagDataType.STRING, List.of("warp"));
+        assertTrue(config.reload().isEmpty());
+        assertFalse(config.getOptionValue(BingoOptions.BLOCKED_COMMANDS).matches("/home"));
+        assertTrue(config.getOptionValue(BingoOptions.BLOCKED_COMMANDS).matches("/warp"));
+    }
+
+    @Test
     void lobbyProtectionAndStartTimeCanBeConfiguredIndependentlyOnReload() {
         var protections = List.of(BingoOptions.PREGAME_PROTECTION, BingoOptions.PREVENT_HOSTILE_SPAWNING,
                 BingoOptions.PREVENT_MOB_TARGETING, BingoOptions.PREVENT_PLAYER_DAMAGE,

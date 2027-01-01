@@ -75,6 +75,7 @@ game:
   player:
     left_game: "{0} покинул игру в бинго."
     will_spectate: "{0} покинул команду и будет наблюдать после начала игры."
+    command_blocked: "Эта команда недоступна во время игры."
     started_spectating: "{0} присоединился в качестве зрителя."
     leave: "Вы вышли из игры!" # DYNAMIC 0: /bingo command
     no_start: "Игра ещё не началась!" # DYNAMIC

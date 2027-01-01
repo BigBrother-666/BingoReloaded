@@ -79,6 +79,7 @@ public enum BingoMessage
     LEAVE("game.player.leave"),
     PLAYER_LEFT_GAME("game.player.left_game"),
     PLAYER_WILL_SPECTATE("game.player.will_spectate"),
+    COMMAND_BLOCKED("game.player.command_blocked"),
     PLAYER_STARTED_SPECTATING("game.player.started_spectating"),
     NOT_STARTED("game.player.no_start"),
     NO_PLAYER_CARD("game.player.no_card"),

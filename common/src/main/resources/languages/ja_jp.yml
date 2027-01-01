@@ -75,6 +75,7 @@ game:
   player:
     left_game: "{0} が Bingo の対戦から退出しました。"
     will_spectate: "{0} がチームを抜けました。対戦開始後は観戦します。"
+    command_blocked: "ゲーム中はこのコマンドを使用できません。"
     started_spectating: "{0} が観戦者として参加しました。"
     leave: "ゲームから退出しました！"
     no_start: "ゲームはまだ始まっていません！"
