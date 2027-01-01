@@ -423,11 +423,12 @@ public class BingoSession implements ForwardingAudience
             teamManager.handlePlayerJoinedSessionWorld(player);
             phase.handlePlayerJoinedSessionWorld(player);
 
-            if (isRunning() && hasPlayer(player)) {
+            if (phase instanceof BingoGame game && hasPlayer(player)) {
                 gameDisplay.addPlayer(player);
                 if (player.gamemode() == PlayerGamemode.SPECTATOR
                         && teamManager.getPlayerAsParticipant(player) == null) {
                     broadcastPlayerStatus(BingoMessage.PLAYER_STARTED_SPECTATING, player);
+                    game.sendSpectatorTips(player);
                 }
             }
             teamDisplay.update();
