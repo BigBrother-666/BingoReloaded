@@ -292,7 +292,8 @@ bingoLinesToWin: 1
 # If teams leave, the game ends once every remaining team has finished.
 bingoTeamsToFinish: 1
 
-# If true, bingo games will end automatically when there is only 1 team left online in the world or when everyone has left.
+# In games allowing multiple teams, end automatically when only one team remains online.
+# Games always end when no participating teams remain online, even if spectators are present.
 # With a multi-team Bingo target, a lone unfinished team can keep playing.
 endGameWithoutTeams: true # true or false
 

@@ -459,25 +459,26 @@ public class BingoSession implements ForwardingAudience
             gameDisplay.removePlayer(player);
             teamDisplay.update();
 
-            if (!config.getOptionValue(BingoOptions.END_GAME_WITHOUT_TEAMS)) {
-                return;
-            }
-
-            if (settingsBuilder.view().maxTeamCount() == 1) {
-                return;
-            }
-
-            long onlineTeams = teamManager.getActiveTeams().getOnlineTeamCount();
-            if (onlineTeams == 1 && phase instanceof BingoGame game && game.requiresMultipleTeams()) {
-                return;
-            }
-            if (onlineTeams <= 1) {
-                if (isRunning()) {
-                    ConsoleMessenger.log(Component.text("Ending game because there is no competition anymore.").color(NamedTextColor.LIGHT_PURPLE), Component.text(worlds.worldName()));
-                }
-                if (phase instanceof BingoGame game) game.stop(MatchEndReason.TOO_FEW_TEAMS);
-            }
+            checkOnlineTeams();
         });
+    }
+
+    private void checkOnlineTeams() {
+        if (!(phase instanceof BingoGame game)) {
+            return;
+        }
+        long onlineTeams = teamManager.getActiveTeams().getOnlineTeamCount();
+        if (shouldEndForTeamCount(onlineTeams, config.getOptionValue(BingoOptions.END_GAME_WITHOUT_TEAMS),
+                settingsBuilder.view().maxTeamCount(), game.requiresMultipleTeams())) {
+            ConsoleMessenger.log(Component.text("Ending game because there is no competition anymore.").color(NamedTextColor.LIGHT_PURPLE), Component.text(worlds.worldName()));
+            game.stop(MatchEndReason.TOO_FEW_TEAMS);
+        }
+    }
+
+    static boolean shouldEndForTeamCount(long onlineTeams, boolean endWithOneTeam, int maxTeamCount,
+                                         boolean requiresMultipleTeams) {
+        return onlineTeams == 0
+                || (onlineTeams == 1 && endWithOneTeam && maxTeamCount != 1 && !requiresMultipleTeams);
     }
 
     public void onParticipantJoinedTeam(final BingoEvents.TeamParticipantEvent event) {
@@ -488,6 +489,14 @@ public class BingoSession implements ForwardingAudience
     public void onParticipantLeftTeam(final BingoEvents.TeamParticipantEvent event) {
         phase.handleParticipantLeftTeam(event);
         teamDisplay.update();
+        if (phase instanceof BingoGame game) {
+            // A team switch removes the participant before adding them to the new team.
+            gameManager.getPlatform().runTask(task -> {
+                if (phase == game) {
+                    checkOnlineTeams();
+                }
+            });
+        }
     }
 
     public EventResult<EventResults.PlayerMoveResult> handlePlayerPortalEvent(final PlayerHandle player, final WorldPosition fromPos, @NotNull WorldPosition toPos) {
